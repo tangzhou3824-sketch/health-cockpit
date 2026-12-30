@@ -6,9 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
   <title>周女士 · 乳腺癌术后全周期动态健康管理面板 (2021–2026)</title>
-  <link rel="stylesheet" href="assets/styles/tokens.css?v=0e510794dc" />
-  <link rel="stylesheet" href="assets/styles/layout.css?v=0e510794dc" />
-  <link rel="stylesheet" href="assets/styles/components.css?v=0e510794dc" />
+  <link rel="stylesheet" href="assets/styles/tokens.css?v=5dc58e48b1" />
+  <link rel="stylesheet" href="assets/styles/layout.css?v=5dc58e48b1" />
+  <link rel="stylesheet" href="assets/styles/components.css?v=5dc58e48b1" />
 </head>
 <body>
   <div id="app" v-cloak class="cockpit-shell">
@@ -21,10 +21,10 @@
           <span class="hero-chip">{{ heroSubtypeLabel }}</span>
         </div>
         <div class="hero-meta-grid">
-          <span><strong>档案概况：</strong>{{ baseData.patient?.gender }} · {{ baseData.patient?.age }}岁</span>
-          <span><strong>手术基线：</strong>2021年8月（左乳切除术）</span>
+          <span><strong>档案概况：</strong>{{ baseData.patient?.gender }} · {{ baseData.patient?.age }}岁<template v-if="baseData.patient?.anthropometrics"> · {{ baseData.patient.anthropometrics.summary }}</template></span>
+          <span><strong>手术与用药：</strong>2021年8月左乳术后 · 序贯换用<strong>来曲唑</strong> + 维D3滴剂</span>
           <span><strong>随访医院：</strong>{{ baseData.patient?.hospital }}</span>
-          <span><strong>数据版本：</strong>5次系统复查 · {{ baseData.reports?.length }}份独立报告（同步至 {{ baseData.meta?.syncedAt || '2026-12-29' }}）</span>
+          <span><strong>数据版本：</strong>5次系统复查 · {{ baseData.reports?.length }}份独立报告（同步至 {{ baseData.meta?.syncedAt || '2026-12-30' }}）</span>
         </div>
       </div>
 
@@ -119,12 +119,12 @@
 
       <div class="kpi-box warn" @click="switchTab('clinical')">
         <div class="kpi-top">
-          <span>④ 当前身体不适：消化道反流</span>
-          <span class="tag-badge tag-warn">消化科排查</span>
+          <span>④ 当前身体不适：餐后加重反流</span>
+          <span class="tag-badge tag-warn">初治 · 建议胃镜+C13</span>
         </div>
-        <div class="kpi-num">反复嗳气 · 反酸烧心</div>
+        <div class="kpi-num">平时嗳气 · 餐后加重</div>
         <div class="kpi-txt">
-          肿标(CA19-9 4.26)、血红蛋白(140)与肝胆胰影像已排除恶性及胆石梗阻；高度倾向 <strong>GERD反流/药物黏膜刺激</strong>，建议补做胃镜+C13。
+          已排除恶性、胆石及伤胃药（仅服来曲唑+维D3滴剂，尚未吃胃药）；高度契合 <strong>餐后胃动力不足(FD)+胃食管反流(GERD)</strong>。
         </div>
       </div>
     </section>
@@ -447,36 +447,37 @@
       <div class="panel-card">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">🟠 专案一：近期反复嗳气、胃部不适、反酸与烧心灼烧感研判</h2>
-            <p class="panel-sub">结合最新肿瘤标志物、血常规与腹部多模态影像的客观排除与就诊指引</p>
+            <h2 class="panel-title">🟠 专案一：平时即有、餐后明显加重的反复嗳气与反酸烧心研判</h2>
+            <p class="panel-sub">结合客观检查与用药核对（仅服来曲唑+维D3滴剂，未服伤胃药，尚未吃胃药）的精准拆解</p>
           </div>
-          <span class="tag-badge tag-warn">倾向胃食管反流 (GERD)</span>
+          <span class="tag-badge tag-warn">餐后消化不良(FD) + 胃食管反流(GERD)</span>
         </div>
 
         <div class="grid-3-even">
           <div class="organ-card">
-            <strong style="font-size:0.88rem;color:var(--safe);">✅ 已由客观检查排除的警报</strong>
+            <strong style="font-size:0.88rem;color:var(--safe);">✅ 已双重排除的警报与药源诱因</strong>
             <ul style="margin-top:8px;padding-left:16px;font-size:0.81rem;color:var(--text-secondary);">
-              <li><strong>消化道肿标极低且连降：</strong>CEA <code>0.77</code>、CA19-9 <code>4.26</code>、CA242 <code>2.36</code>、AFP <code>3.16</code>。</li>
-              <li><strong>无慢性隐性失血：</strong>血红蛋白连续三年稳定在 <code>137→140→140 g/L</code>。</li>
-              <li><strong>无胆结石或胆胰管梗阻：</strong>历次彩超与增强CT/MR均示胆囊壁光滑无结石、胆总管5mm、胰腺正常。</li>
+              <li><strong>消化道肿标极低且连降：</strong>CEA <code>0.77</code>、CA19-9 <code>4.26</code>、CA242 <code>2.36</code>；HGB <code>140 g/L</code> 无贫血。</li>
+              <li><strong>无胆结石或胆胰管梗阻：</strong>历次彩超与增强CT/MR证实胆囊光滑、胆总管5mm、胰腺正常。</li>
+              <li><strong>排除伤胃药物与产气钙片：</strong>未服碳酸钙、双膦酸盐及止痛药（仅服维D3滴剂）。</li>
             </ul>
           </div>
 
           <div class="organ-card">
-            <strong style="font-size:0.88rem;color:var(--warn);">🔎 核心可疑诱因排查</strong>
+            <strong style="font-size:0.88rem;color:var(--warn);">🔎 “平时有 · 餐后加重”三大机制</strong>
             <ul style="margin-top:8px;padding-left:16px;font-size:0.81rem;color:var(--text-secondary);">
-              <li><strong>胃食管反流病(GERD) + 胃动力不足：</strong>典型表现为餐后嗳气、反酸及胸骨后/上腹烧心感（脂肪肝腹压升高易加重反流）。</li>
-              <li><strong>口服药黏膜刺激：</strong>钙剂、护骨双膦酸盐、腰椎退变止痛药或内分泌药物均可能刺激胃食管黏膜。</li>
-              <li><strong>幽门螺杆菌(Hp)相关性胃炎：</strong>易引起反复产气嗳气与反酸。</li>
+              <li><strong>餐后胃排空减慢 + 酸反流：</strong>餐后胃扩张滞留产气致嗳气加重，诱发食管下括约肌松弛引起反酸烧心。</li>
+              <li><strong>幽门螺杆菌(Hp)待排查：</strong>Hp 尿素酶分解产气及慢性胃炎常致日常与餐后反复嗳气。</li>
+              <li><strong>内脏脂肪腹压效应：</strong>155cm / 117斤（<code>BMI 24.35</code> 轻度超重）伴脂肪肝，餐后腹压升高助推反流。</li>
             </ul>
           </div>
 
           <div class="organ-card">
-            <strong style="font-size:0.88rem;color:var(--brand);">📋 建议消化科检查与日常调护</strong>
+            <strong style="font-size:0.88rem;color:var(--brand);">📋 消化科初治方案与日常调护</strong>
             <ul style="margin-top:8px;padding-left:16px;font-size:0.81rem;color:var(--text-secondary);">
-              <li><strong>建议补充检查：</strong>消化内科完善 <strong>C13/C14 呼气试验</strong> + <strong>无痛胃镜</strong>（目前38份报告尚无胃镜基线）。</li>
-              <li><strong>生活与服药细节：</strong>餐后1小时内勿平躺弯腰，睡前2.5小时禁食，夜间烧心可垫高床头；核查伤胃药物改为餐中/直立足量饮水服用。</li>
+              <li><strong>补齐两项基线：</strong>挂消化内科查 <strong>C13/C14 呼气试验</strong> + <strong>无痛电子胃镜</strong>。</li>
+              <li><strong>初治响应优势：</strong>目前尚未用过胃药，明确后规范采用抑酸药 + 餐前促胃动力药效果通常很理想。</li>
+              <li><strong>餐后习惯：</strong>七八分饱、少吃红薯糯米甜食浓茶；餐后慢走或站立 45 分钟，睡前 3 小时禁食。</li>
             </ul>
           </div>
         </div>
@@ -485,36 +486,34 @@
       <div class="panel-card">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">🔴 专案二：高胆固醇血症（TC 6.88 / LDL-C 5.08）与脂肪肝转氨酶三连升</h2>
-            <p class="panel-sub">揭示「低雌激素/内分泌抑制 → 游离脂肪酸入肝 → 脂肪性肝炎 + 高胆固醇」完整代谢链条</p>
+            <h2 class="panel-title">🔴 专案二：换用“来曲唑”后高胆固醇（TC 6.88 / LDL 5.08）与脂肪肝转氨酶三连升</h2>
+            <p class="panel-sub">完美闭合「前序内分泌药 → 绝经后换来曲唑(E2&lt;10) + BMI 24.35 → 胆固醇飙升 + 肝细胞脂毒性炎症」全链条</p>
           </div>
-          <span class="tag-badge tag-danger">建议规范调脂 + 护肝管理</span>
+          <span class="tag-badge tag-danger">5年节点评估 + 规范调脂减重</span>
         </div>
 
         <div class="grid-3-even">
           <div class="organ-card">
-            <strong style="font-size:0.88rem;">🧬 肝酶升高性质：单纯肝细胞脂毒性炎症</strong>
+            <strong style="font-size:0.88rem;">🧬 换用来曲唑后的药理-代谢真相</strong>
             <ul style="margin-top:8px;padding-left:16px;font-size:0.81rem;color:var(--text-secondary);">
-              <li><code>AST/ALT = 0.65 (&lt;1)</code>，且游离脂肪酸 <code>FFA 1.10↑</code>，高度契合代谢性脂肪性肝炎酶谱。</li>
-              <li>GGT(33)、ALP(73)、总胆红素(14.3)、总胆汁酸(&lt;5)全正常，排除胆道梗阻淤积。</li>
-              <li>白蛋白(50.1)、前白蛋白(298.7)充沛，肝脏合成储备极佳。</li>
+              <li>2024-03 查 E2&lt;10↓ 时肝功完全正常(ALT 25.5)；换用<strong>来曲唑</strong>深度阻断雌激素后，肝脏 LDL 受体清除胆固醇减慢，且游离脂肪酸(<code>FFA 1.10↑</code>)涌入肝脏。</li>
+              <li>未服护肝药下 <code>ALT 66.5↑</code> 为真实基线（<code>AST/ALT=0.65</code>），胆红素(14.3)、GGT(33)、白蛋白(50.1)均极佳。</li>
             </ul>
           </div>
 
           <div class="organ-card">
-            <strong style="font-size:0.88rem;color:var(--danger);">❤️ 血脂干预指征已明确触发</strong>
+            <strong style="font-size:0.88rem;color:var(--danger);">❤️ 心血管分层：血压正常但 LDL 触发高危线</strong>
             <ul style="margin-top:8px;padding-left:16px;font-size:0.81rem;color:var(--text-secondary);">
-              <li><strong>LDL-C 达 <code>5.08 mmol/L</code></strong>（已超指南 <code>≥4.9 mmol/L</code> 药物启动阈值），伴 ApoB <code>1.46↑</code>。</li>
-              <li>2024-09 头CT已提示<strong>颅脑动脉硬化</strong>。</li>
-              <li>ALT &lt; 3倍上限（即 &lt;120 U/L）并非调脂药禁忌，可在医生指导下选用肝安全性好的中等强度他汀±依折麦布并配合护肝减脂。</li>
+              <li><strong>血压 <code>117/85 mmHg</code> 正常</strong>（无高血压安全垫好），但 <strong>LDL-C <code>5.08↑</code> (&ge;4.9)</strong> 叠加头CT颅脑动脉硬化，已达指南调脂指征。</li>
+              <li><code>ALT &lt; 120 U/L</code> 非降脂药禁忌，可由心内/内分泌/肝病科评估瑞舒伐他汀/匹伐他汀±依折麦布，顺带补测空腹血糖。</li>
             </ul>
           </div>
 
           <div class="organ-card">
-            <strong style="font-size:0.88rem;color:var(--brand);">📋 跨科复诊必问清单</strong>
+            <strong style="font-size:0.88rem;color:var(--brand);">🎯 两大核心抓手：5年疗程评估 + 减重6~8斤</strong>
             <ul style="margin-top:8px;padding-left:16px;font-size:0.81rem;color:var(--text-secondary);">
-              <li><strong>问乳腺外科：</strong>术后已满 5年4个月，当前内分泌药是否满5年停药或调整？（若停用AI药物，血脂与脂肪肝常可明显改善）。</li>
-              <li><strong>问肝病/心内/内分泌科：</strong>制定降脂+护肝联合方案，必要时完善肝脏弹性成像(FibroScan)定量评估脂肪变与纤维化。</li>
+              <li><strong>问乳腺外科：</strong>术后已满 5年4个月，调阅2021病理评估<strong>来曲唑是否满疗程停药或延长</strong>，并评估是否补查年度胸CT与骨密度(DXA)。</li>
+              <li><strong>精准体重靶点：</strong>155cm / 117斤（<code>BMI 24.35</code>），温和<strong>减重 6～8 斤（至 109～111 斤）</strong>即可一举改善脂肪肝、转氨酶与餐后反流！</li>
             </ul>
           </div>
         </div>
@@ -525,8 +524,8 @@
         <div class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">💬 待补充核对的 4 项病史资料</h2>
-              <p class="panel-sub">补充后将使乳腺癌分型风险分层与用药关联更加精准</p>
+              <h2 class="panel-title">✅ 已核对病史基线 & 下次门诊跟进清单</h2>
+              <p class="panel-sub">已整合最新用药（来曲唑+维D3滴剂）、BMI 24.35 与血压 117/85 mmHg</p>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:10px;">
@@ -709,10 +708,10 @@
     </div>
   </div>
 
-  <script src="assets/lib/vue.global.prod.js?v=0e510794dc"></script>
-  <script src="assets/lib/echarts.min.js?v=0e510794dc"></script>
-  <script src="assets/js/data.bundle.js?v=0e510794dc"></script>
-  <script src="assets/js/charts.js?v=0e510794dc"></script>
-  <script src="assets/js/app.js?v=0e510794dc"></script>
+  <script src="assets/lib/vue.global.prod.js?v=5dc58e48b1"></script>
+  <script src="assets/lib/echarts.min.js?v=5dc58e48b1"></script>
+  <script src="assets/js/data.bundle.js?v=5dc58e48b1"></script>
+  <script src="assets/js/charts.js?v=5dc58e48b1"></script>
+  <script src="assets/js/app.js?v=5dc58e48b1"></script>
 </body>
 </html>

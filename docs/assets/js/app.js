@@ -115,8 +115,9 @@
       }
 
       const heroSubtypeLabel = computed(() => {
+        if (baseData.patient?.therapyBadge) return baseData.patient.therapyBadge;
         const parts = [profileForm.pathology, profileForm.endocrine].filter(Boolean);
-        return parts.length ? parts.join(" · ") : "病理分型 / 内分泌用药待核对补充";
+        return parts.length ? parts.join(" · ") : "内分泌序贯治疗（现服：来曲唑）";
       });
 
       const spotlightCards = computed(() => {
@@ -387,6 +388,9 @@
           if (prefs.largeFont) {
             largeFont.value = true;
             document.documentElement.setAttribute("data-fontsize", "large");
+          }
+          if (baseData.patient?.supplementedProfile) {
+            Object.assign(profileForm, baseData.patient.supplementedProfile);
           }
           const savedProf = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || "{}");
           Object.assign(profileForm, savedProf);
