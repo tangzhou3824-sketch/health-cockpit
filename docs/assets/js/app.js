@@ -1,8 +1,8 @@
-// Vue 3 响应式健康管理驾驶舱主逻辑 — 兼容手机与桌面双端、支持本地/公网双模式与无缓存数据同步
+// Vue 3 响应式健康平安账本主逻辑 — 通俗易懂爸妈友好版（支持手机与电脑双端、关怀大字模式）
 (function () {
   const { createApp, ref, reactive, computed, watch, onMounted, nextTick } = window.Vue;
 
-  const STORAGE_PROFILE = "health_cockpit_profile_v2";
+  const STORAGE_PROFILE = "health_cockpit_profile_v3_plain";
   const STORAGE_POINTS = "health_cockpit_points_v2";
   const STORAGE_PREFS = "health_cockpit_prefs_v2";
 
@@ -11,18 +11,16 @@
       const rawBundle = JSON.parse(JSON.stringify(window.__HEALTH_COCKPIT_DATA__ || {}));
       const baseData = reactive(rawBundle);
 
-      // 检测是否处于本地 preview.mjs 服务（可安全加载本地归档原图）
       const isLocalServer =
         window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
 
-      // UI 偏好（明暗主题 + 关怀大字版）
       const activeTab = ref("overview");
       const isDark = ref(false);
       const largeFont = ref(false);
 
-      // Tab 1 状态
+      // Tab 1 默认展示最直观的“清晰水位条”
       const tumorMode = ref("uln");
-      const c12ViewMode = ref("radar"); // 'radar' | 'bars'
+      const c12ViewMode = ref("bars");
 
       // Tab 2 状态
       const spotFilter = ref("all");
@@ -30,23 +28,21 @@
       const selectedMetricId = ref("ALT");
       const compareMetricId = ref("");
 
-      // Tab 5 报告档案状态
+      // Tab 5 状态
       const repBatch = ref("all");
       const repCat = ref("all");
       const repOnlyAbn = ref(false);
       const repKeyword = ref("");
       const expandedReports = reactive({});
 
-      // 弹窗状态
       const modalState = reactive({
         open: false,
-        mode: "image", // 'image' | 'privacy-hint'
+        mode: "image",
         title: "",
         imgUrl: "",
         hintPath: ""
       });
 
-      // 交互补充表单状态
       const saveToast = ref(false);
       const profileForm = reactive({
         pathology: "",
@@ -57,26 +53,25 @@
       });
 
       const newPointForm = reactive({
-        metricId: "CA153",
-        date: "2023-07-27",
+        metricId: "ALT",
+        date: "2027-03-15",
         value: ""
       });
       const customPoints = ref([]);
 
       const c12Items = [
-        { short: "CA15-3", name: "CA15-3 (乳腺核心)", val: 6.04, text: "6.04", max: 35.0 },
-        { short: "CEA", name: "CEA (癌胚抗原)", val: 0.77, text: "0.77", max: 5.0 },
-        { short: "CA125", name: "CA125 (糖类抗原125)", val: 6.93, text: "6.93", max: 35.0 },
-        { short: "CA19-9", name: "CA19-9 (胰胆胃肠)", val: 4.26, text: "4.26", max: 35.0 },
-        { short: "AFP", name: "AFP (甲胎蛋白/肝)", val: 3.16, text: "3.16", max: 20.0 },
-        { short: "CA242", name: "CA242 (消化道)", val: 2.36, text: "2.36", max: 20.0 },
-        { short: "NSE", name: "NSE (神经元烯醇化酶)", val: 4.86, text: "4.86", max: 13.0 },
-        { short: "铁蛋白", name: "铁蛋白 (Ferritin)", val: 125.01, text: "125.01", max: 219.0 },
-        { short: "β-HCG", name: "β-HCG", val: 0.3, text: "<0.30", max: 3.0 },
+        { short: "乳腺指标(CA15-3)", name: "乳腺防复发指标 (CA15-3)", val: 6.04, text: "6.04", max: 35.0 },
+        { short: "全身防癌(CEA)", name: "全身通用防癌指标 (CEA)", val: 0.77, text: "0.77", max: 5.0 },
+        { short: "妇科指标(CA125)", name: "妇科与胸腹指标 (CA125)", val: 6.93, text: "6.93", max: 35.0 },
+        { short: "肠胃指标(CA19-9)", name: "肠胃与胆胰指标 (CA19-9)", val: 4.26, text: "4.26", max: 35.0 },
+        { short: "肝脏指标(AFP)", name: "肝脏防癌指标·甲胎蛋白", val: 3.16, text: "3.16", max: 20.0 },
+        { short: "消化道(CA242)", name: "消化道防癌指标 (CA242)", val: 2.36, text: "2.36", max: 20.0 },
+        { short: "神经指标(NSE)", name: "神经元指标 (NSE)", val: 4.86, text: "4.86", max: 13.0 },
+        { short: "铁蛋白", name: "铁蛋白（看铁储备与炎症）", val: 125.01, text: "125.01", max: 219.0 },
+        { short: "β-HCG", name: "人绒毛膜促性腺激素", val: 0.3, text: "<0.30", max: 3.0 },
         { short: "生长激素", name: "生长激素 (GH)", val: 0.5, text: "<0.50", max: 7.5 }
       ];
 
-      // 合并用户手动补录的指标点
       function syncCustomPointsIntoMetrics() {
         Object.values(baseData.metrics).forEach((m) => {
           m.series = m.series.filter((s) => !s.isCustom);
@@ -102,26 +97,32 @@
       }
 
       function calcDelta(series) {
-        if (!series || series.length < 2) return { pct: 0, first: 0, last: 0, text: "单次" };
+        if (!series || series.length < 2) {
+          return { pct: 0, first: 0, last: 0, text: "单次", plainText: "查过1次" };
+        }
         const first = series[0].value;
         const last = series[series.length - 1].value;
         const pct = first !== 0 ? ((last - first) / first) * 100 : 0;
+        const dir = pct > 2 ? "升了" : pct < -2 ? "降了" : "基本没变";
+        const plainText =
+          Math.abs(pct) <= 2 ? "很平稳" : `比最早${dir} ${Math.abs(pct).toFixed(0)}%`;
         return {
           pct,
           first,
           last,
-          text: `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`
+          text: `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%`,
+          plainText
         };
       }
 
       const heroSubtypeLabel = computed(() => {
         if (baseData.patient?.therapyBadge) return baseData.patient.therapyBadge;
         const parts = [profileForm.pathology, profileForm.endocrine].filter(Boolean);
-        return parts.length ? parts.join(" · ") : "内分泌序贯治疗（现服：来曲唑）";
+        return parts.length ? parts.join(" · ") : "正在吃：来曲唑 + 维生素D3滴剂";
       });
 
       const spotlightCards = computed(() => {
-        const ids = ["ALT", "LDLC", "TC", "NONHDLC", "AST", "PDW", "PLT", "VITD", "CEA"];
+        const ids = ["ALT", "LDLC", "TC", "VITD", "CEA", "CA153", "AST", "NONHDLC", "PLT"];
         const list = [];
         ids.forEach((id) => {
           const m = baseData.metrics[id];
@@ -131,7 +132,7 @@
           const type = m.status === "high" ? "high" : m.status === "watch" ? "watch" : "improved";
           if (spotFilter.value === "high" && m.status !== "high") return;
           if (spotFilter.value === "delta" && Math.abs(d.pct) < 30) return;
-          if (spotFilter.value === "improved" && m.status !== "improved" && id !== "CEA") return;
+          if (spotFilter.value === "improved" && type !== "improved") return;
           list.push({
             key: id,
             isMetric: true,
@@ -139,11 +140,14 @@
             name: m.name,
             refText: latest.refText,
             date: latest.date,
-            latestVal: latest.value + (latest.flag === "high" ? " ↑" : latest.flag === "low" ? " ↓" : ""),
-            deltaText: `${d.first} → ${d.last} (${d.text})`,
+            latestVal:
+              latest.value +
+              (latest.flag === "high" ? " ↑偏高" : latest.flag === "low" ? " ↓偏低" : " (正常)"),
+            deltaText: `从 ${d.first} 变到 ${d.last}（${d.plainText}）`,
             note: m.trendSummary,
             type,
-            badgeText: type === "high" ? "当前超标 ↑" : type === "watch" ? "跨年漂移关注" : "达标 / 向好 ✓"
+            badgeText:
+              type === "high" ? "目前偏高 · 要调理" : type === "watch" ? "正常范围 · 顺便留意" : "表现很棒 · 放心 ✓"
           });
         });
 
@@ -158,10 +162,10 @@
               refText: sp.ref,
               date: sp.date,
               latestVal: sp.value,
-              deltaText: sp.category,
+              deltaText: `正常标准：${sp.ref}`,
               note: sp.note,
               type: sp.status === "high" ? "high" : "watch",
-              badgeText: sp.status === "high" ? "单次超标 ↑" : "专项关注"
+              badgeText: sp.status === "high" ? "单项偏高 ↑" : "复查小提醒"
             });
           });
         }
@@ -182,13 +186,28 @@
       );
 
       const matrixVisits = ["2024-03", "2025-05", "2025-12", "2026-12"];
+      const visitLabelMap = {
+        "2024-03": "24年3月",
+        "2025-05": "25年5月",
+        "2025-12": "25年12月",
+        "2026-12": "今年12月"
+      };
       const catLabelMap = {
-        tumor: "肿瘤标志物",
-        liver: "肝功能酶学",
-        lipid: "血脂代谢",
-        bone: "骨代谢/维D",
-        blood: "血常规/血小板",
+        tumor: "防癌指标",
+        liver: "肝脏指标",
+        lipid: "血脂胆固醇",
+        bone: "骨头/维D",
+        blood: "气血抵抗力",
         renal: "肾功能"
+      };
+      const plainCatMap = {
+        "肿瘤标志物": "防癌抽血",
+        "生化/肝肾血脂": "肝功/血脂/肾功",
+        "超声检查": "B超/彩超",
+        "CT/MRI影像": "CT/核磁拍片",
+        "核医学/ECT": "全身骨扫描",
+        "骨代谢/内分泌": "骨头营养/维D",
+        "血常规": "血常规(气血抵抗力)"
       };
 
       function getVisitCell(metric, visitPrefix) {
@@ -211,7 +230,6 @@
         });
       });
 
-      // 渲染对应 Tab 的 ECharts
       function drawActiveTabCharts() {
         nextTick(() => {
           if (activeTab.value === "overview") {
@@ -314,7 +332,7 @@
           modalState.open = true;
         } else {
           modalState.mode = "privacy-hint";
-          modalState.title = "公网隐私脱敏保护说明";
+          modalState.title = "原图隐私保护说明";
           modalState.hintPath = `${rep.archiveFolderHint || "02_原始检查报告归档"} (${imgName})`;
           modalState.open = true;
         }
@@ -365,7 +383,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `健康档案补充记录_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `健康备忘本记录_${new Date().toISOString().slice(0, 10)}.json`;
         a.click();
         URL.revokeObjectURL(url);
       }
@@ -422,7 +440,9 @@
         activePrimaryMetric,
         activeSecondaryMetric,
         matrixVisits,
+        visitLabelMap,
         catLabelMap,
+        plainCatMap,
         getVisitCell,
         calcDelta,
         reversedMilestones,
