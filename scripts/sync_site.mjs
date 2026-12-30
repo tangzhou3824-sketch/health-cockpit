@@ -21,6 +21,7 @@ const ROOT = path.resolve(__dirname, '..');
 const SOURCE_PATH = path.join(ROOT, '04_结构化数据源', 'medical_source.json');
 const BUNDLE_PATH = path.join(ROOT, 'docs', 'assets', 'js', 'data.bundle.js');
 const INDEX_HTML_PATH = path.join(ROOT, 'docs', 'index.html');
+const ROOT_REDIRECT_HTML_PATH = path.join(ROOT, 'index.html');
 const LEDGER_METRICS_MD = path.join(ROOT, '03_病程梳理与临床台账', '02_核心检验指标跨年度对比台账.md');
 const LEDGER_REPORTS_MD = path.join(ROOT, '03_病程梳理与临床台账', '05_历次检查报告全量检索目录.md');
 
@@ -160,6 +161,12 @@ function main() {
       return `${ext}?v=${contentHash}${quote}`;
     });
     fs.writeFileSync(INDEX_HTML_PATH, html, 'utf8');
+  }
+
+  if (fs.existsSync(ROOT_REDIRECT_HTML_PATH)) {
+    let rHtml = fs.readFileSync(ROOT_REDIRECT_HTML_PATH, 'utf8');
+    rHtml = rHtml.replace(/docs\/index\.html(?:\?v=[a-zA-Z0-9_-]+)?/g, `docs/index.html?v=${contentHash}`);
+    fs.writeFileSync(ROOT_REDIRECT_HTML_PATH, rHtml, 'utf8');
   }
 
   console.log(`✅ 同步成功 | 版本指纹: ${contentHash}`);

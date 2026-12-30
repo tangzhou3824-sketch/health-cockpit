@@ -2253,7 +2253,7 @@ window.__HEALTH_COCKPIT_DATA__ = {
     "lastUpdated": "2026-12-30 12:48:00",
     "hospital": "中南大学湘雅二医院",
     "buildHash": "5dc58e48b1",
-    "syncedAt": "2026-12-30 05:19:08",
+    "syncedAt": "2026-12-30 05:32:50",
     "privacyMode": "PUBLIC_DESENSITIZED"
   }
 };

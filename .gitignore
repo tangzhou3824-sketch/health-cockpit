@@ -20,9 +20,6 @@
 .env
 .env.*
 
-# 根目录本地快捷跳转入口（仅忽略根目录 /index.html，保留 docs/index.html）
-/index.html
-
 # 系统与编辑器缓存
 .DS_Store
 Thumbs.db
