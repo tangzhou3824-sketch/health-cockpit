@@ -2,182 +2,252 @@
 <html lang="zh-CN" data-theme="light" data-fontsize="normal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#0f172a" />
-  <title>周女士 · 术后五年健康平安账本 (2021–2026)</title>
-  <link rel="stylesheet" href="assets/styles/tokens.css?v=e19a239465" />
-  <link rel="stylesheet" href="assets/styles/layout.css?v=e19a239465" />
-  <link rel="stylesheet" href="assets/styles/components.css?v=e19a239465" />
+  <title>周女士 · 术后五年历年指标总表与健康账本 (2021–2026)</title>
+  <link rel="stylesheet" href="assets/styles/tokens.css?v=9df6307377" />
+  <link rel="stylesheet" href="assets/styles/layout.css?v=9df6307377" />
+  <link rel="stylesheet" href="assets/styles/components.css?v=9df6307377" />
 </head>
 <body>
   <div id="app" v-cloak class="cockpit-shell">
-    <!-- 顶部温暖清晰的档案横幅 -->
+    <!-- 顶部紧凑病史卡：医生和家人一眼看清核心背景 -->
     <header class="hero-banner">
       <div>
         <div class="hero-title-wrap">
-          <h1 class="hero-title">{{ baseData.patient?.name || '周女士' }} · 术后五年健康平安账本</h1>
-          <span class="hero-chip safe">🎉 手术已满 5 年 4 个月 · 防癌复查全部平安！</span>
+          <h1 class="hero-title">{{ baseData.patient?.name || '周女士' }} · 术后五年历年检查总表</h1>
+          <span class="hero-chip safe">✓ 术后 5年4个月 · 无复发转移</span>
           <span class="hero-chip">{{ heroSubtypeLabel }}</span>
         </div>
         <div class="hero-meta-grid">
-          <span><strong>基本情况：</strong>{{ baseData.patient?.gender }} · {{ baseData.patient?.age }}岁<template v-if="baseData.patient?.anthropometrics"> · {{ baseData.patient.anthropometrics.summary }}</template></span>
-          <span><strong>手术与吃药：</strong>2021年8月左乳手术 · 现吃<strong>来曲唑</strong> + 滴<strong>维生素D3</strong></span>
-          <span><strong>复查医院：</strong>{{ baseData.patient?.hospital }}</span>
-          <span><strong>档案进度：</strong>已整理 5 次大复查 · 共 {{ baseData.reports?.length }} 份检查单（更新至 {{ baseData.meta?.syncedAt || '2026-12-30' }}）</span>
+          <span><strong>基本信息：</strong>{{ baseData.patient?.gender }} · {{ baseData.patient?.age }}岁 · 身高1米58 / 体重117斤 (标准身材) · 血压117/85</span>
+          <span><strong>用药过程：</strong>2021.08左乳术后 → 他莫昔芬 → 来曲唑(1年) → <strong>现吃依西美坦(近3年)</strong> + 维D3滴剂（未吃护肝药/胃药）</span>
+          <span><strong>当前不适：</strong>平时胃胀打嗝嗳气（饭后加重），偶反酸烧心 · 湘雅二医院 38 份报告汇总</span>
         </div>
       </div>
 
       <div class="hero-toolbar no-print">
         <button class="ui-btn ui-btn-glass" @click="toggleFontSize">
-          {{ largeFont ? '🔠 恢复标准字' : '🔎 爸妈大字版' }}
+          {{ largeFont ? '🔠 标准字号' : '🔎 爸妈大字' }}
         </button>
         <button class="ui-btn ui-btn-glass" @click="toggleTheme">
-          {{ isDark ? '☀️ 白天亮色' : '🌙 夜间护眼' }}
+          {{ isDark ? '☀️ 亮色' : '🌙 护眼' }}
         </button>
         <button class="ui-btn ui-btn-glass" @click="switchTab('clinical')">
-          📋 去医院怎么问医生
+          📋 问医生清单
         </button>
         <button class="ui-btn ui-btn-glass" @click="printSummary">
-          🖨 打印带去医院
+          🖨 打印给医生
         </button>
       </div>
     </header>
 
-    <!-- 电脑端主导航栏（全大白话） -->
+    <!-- 电脑端导航栏 -->
     <nav class="desktop-nav no-print">
       <button class="desktop-nav-btn" :class="{ active: activeTab === 'overview' }" @click="switchTab('overview')">
-        💚 平安总览 & 防癌指标
+        📋 历年指标总表（给医生看）
       </button>
       <button class="desktop-nav-btn" :class="{ active: activeTab === 'trends' }" @click="switchTab('trends')">
-        📈 哪些指标偏高 & 历年变化
+        📈 趋势曲线图 & 变化排行
       </button>
       <button class="desktop-nav-btn" :class="{ active: activeTab === 'organs' }" @click="switchTab('organs')">
-        🩺 全身各部位检查 & 五年历程
+        🩺 全身各部位拍片/B超结果
       </button>
       <button class="desktop-nav-btn" :class="{ active: activeTab === 'clinical' }" @click="switchTab('clinical')">
-        🥣 养胃护肝建议 & 看病问诊单
+        🥣 养胃调脂指南 & 问诊单
       </button>
       <button class="desktop-nav-btn" :class="{ active: activeTab === 'reports' }" @click="switchTab('reports')">
-        🗂 38份医院检查单白话解读
+        🗂 38份检查单白话库
       </button>
     </nav>
 
-    <!-- 手机端底部大字导航栏 -->
+    <!-- 手机端底部固定大字导航栏 -->
     <nav class="mobile-tabbar no-print">
       <button class="mob-tab-btn" :class="{ active: activeTab === 'overview' }" @click="switchTab('overview')">
-        <span class="mob-icon">💚</span><span>平安总览</span>
+        <span class="mob-icon">📋</span><span>历年总表</span>
       </button>
       <button class="mob-tab-btn" :class="{ active: activeTab === 'trends' }" @click="switchTab('trends')">
-        <span class="mob-icon">📈</span><span>偏高变化</span>
+        <span class="mob-icon">📈</span><span>走势图表</span>
       </button>
       <button class="mob-tab-btn" :class="{ active: activeTab === 'organs' }" @click="switchTab('organs')">
         <span class="mob-icon">🩺</span><span>全身部位</span>
       </button>
       <button class="mob-tab-btn" :class="{ active: activeTab === 'clinical' }" @click="switchTab('clinical')">
-        <span class="mob-icon">🥣</span><span>养胃护肝</span>
+        <span class="mob-icon">🥣</span><span>养胃问诊</span>
       </button>
       <button class="mob-tab-btn" :class="{ active: activeTab === 'reports' }" @click="switchTab('reports')">
-        <span class="mob-icon">🗂</span><span>查报告单</span>
+        <span class="mob-icon">🗂</span><span>38份原单</span>
       </button>
     </nav>
 
-    <!-- 四张一目了然的重点卡片（点一下就能跳到对应页面） -->
-    <section class="kpi-strip">
-      <div class="kpi-box safe" @click="switchTab('overview')">
-        <div class="kpi-top">
-          <span>① 最关心的：有没有复发转移？</span>
-          <span class="tag-badge tag-safe">100分放心</span>
-        </div>
-        <div class="kpi-num">一切平安，无转移！</div>
-        <div class="kpi-txt">
-          今年最新 10 项防癌抽血<strong>全部正常</strong>（乳腺核心指标降到三年最低）；全身骨扫描、核磁共振和 B 超也都干干净净。
-        </div>
-      </div>
-
-      <div class="kpi-box danger" @click="selectMetricInWorkbench('ALT')">
-        <div class="kpi-top">
-          <span>② 目前偏高的：胆固醇与转氨酶</span>
-          <span class="tag-badge tag-danger">需要管一管</span>
-        </div>
-        <div class="kpi-num">胆固醇高 · 轻度脂肪肝</div>
-        <div class="kpi-txt">
-          换吃<strong>来曲唑</strong>后身体代谢变慢，总胆固醇涨到 <strong>6.88↑</strong>、转氨酶 <strong>66.5↑</strong>。肝脏底子依然很好，减重几斤+看医生调脂就能降。
-        </div>
-      </div>
-
-      <div class="kpi-box info" @click="selectMetricInWorkbench('VITD')">
-        <div class="kpi-top">
-          <span>③ 今年最大进步：骨头营养补够了</span>
-          <span class="tag-badge tag-safe">补得真棒</span>
-        </div>
-        <div class="kpi-num">维生素D 涨到 79 ✓</div>
-        <div class="kpi-txt">
-          去年维生素D只有 50（不够用），坚持每天滴维生素D3一年后，今年<strong>顺利达标充足</strong>！血压 <strong>117/85</strong> 也很正常。
-        </div>
-      </div>
-
-      <div class="kpi-box warn" @click="switchTab('clinical')">
-        <div class="kpi-top">
-          <span>④ 最近不舒服：吃完饭胃胀打嗝反酸</span>
-          <span class="tag-badge tag-warn">不是坏毛病</span>
-        </div>
-        <div class="kpi-num">胃消化慢 + 胃酸反流</div>
-        <div class="kpi-txt">
-          抽血和B超已排除胃肠坏毛病和胆结石！因为<strong>还没吃过胃药</strong>，去消化科吹口气、做个无痛胃镜，配点护胃药很快能好转。
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= 页面 1: 平安总览 & 防癌指标 ================= -->
+    <!-- ================= 首屏页面 1: 点开直接看历年指标对比总表 ================= -->
     <main v-show="activeTab === 'overview'">
-      <!-- 给妈妈和家人的三句话定心丸 -->
+      <!-- 【首屏第一主角】历年各项指标对比数据表格（手机与电脑一屏自适应） -->
+      <div class="panel-card" style="padding-top:15px;">
+        <div class="panel-head" style="margin-bottom:10px;padding-bottom:10px;">
+          <div>
+            <h2 class="panel-title">📋 2024–2026 历年各项抽血指标对比总表</h2>
+            <p class="panel-sub">红底 ↑ 为偏高项，绿底 ✓ 为今年补好达标项；<strong>点任意一行可弹出曲线走势图</strong></p>
+          </div>
+          <div class="seg-scroll no-print">
+            <button class="seg-btn" :class="{ active: homeTableFilter === 'all' }" @click="homeTableFilter = 'all'">全部(20项)</button>
+            <button class="seg-btn" :class="{ active: homeTableFilter === 'abnormal' }" @click="homeTableFilter = 'abnormal'">🔴 只看偏高/关注</button>
+            <button class="seg-btn" :class="{ active: homeTableFilter === 'tumor' }" @click="homeTableFilter = 'tumor'">🛡️ 防癌指标</button>
+            <button class="seg-btn" :class="{ active: homeTableFilter === 'liver_lipid' }" @click="homeTableFilter = 'liver_lipid'">🫀 肝功与血脂</button>
+            <button class="seg-btn" :class="{ active: homeTableFilter === 'other' }" @click="homeTableFilter = 'other'">🦴 维D/血常规/肾</button>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="med-table">
+            <thead>
+              <tr>
+                <th class="hide-on-mob">分类</th>
+                <th class="col-sticky">检查项目</th>
+                <th class="hide-on-mob">正常标准</th>
+                <th v-for="v in matrixVisits" :key="'th-'+v" class="col-num" :class="{ 'col-latest': v === '2026-12' }">
+                  {{ visitShortMap[v] || v }}
+                </th>
+                <th class="hide-on-mob">历年变化与通俗状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                v-for="m in homeFilteredMetrics"
+                :key="'home-row-'+m.id"
+                style="cursor:pointer;"
+                @click="openMetricTrendModal(m)"
+              >
+                <td class="hide-on-mob">
+                  <span class="tag-badge" :class="m.category === 'tumor' ? 'tag-safe' : (m.status === 'high' ? 'tag-danger' : 'tag-info')">
+                    {{ catLabelMap[m.category] || m.category }}
+                  </span>
+                </td>
+                <td class="col-sticky">
+                  <div style="font-weight:800;color:var(--text-primary);">{{ m.shortName }}</div>
+                  <div class="mob-ref-sub">标准 {{ shortRef(m) }}</div>
+                </td>
+                <td class="hide-on-mob" style="color:var(--text-muted);font-size:0.79rem;white-space:nowrap;">
+                  {{ m.series[m.series.length - 1]?.refText }} <span style="opacity:0.7;">({{ m.unit }})</span>
+                </td>
+                <td
+                  v-for="v in matrixVisits"
+                  :key="'home-cell-'+m.id+v"
+                  class="col-num"
+                  :class="{
+                    'col-latest': v === '2026-12',
+                    'td-high': getVisitCell(m, v)?.flag === 'high',
+                    'td-low': getVisitCell(m, v)?.flag === 'low',
+                    'td-good': m.status === 'improved' && v === '2026-12'
+                  }"
+                >
+                  <template v-if="getVisitCell(m, v)">
+                    {{ getVisitCell(m, v).value }}{{ getVisitCell(m, v).flag === 'high' ? '↑' : getVisitCell(m, v).flag === 'low' ? '↓' : (m.status === 'improved' && v === '2026-12' ? '✓' : '') }}
+                  </template>
+                  <span v-else style="opacity:0.32;">—</span>
+                </td>
+                <td class="hide-on-mob" style="font-size:0.8rem;">
+                  <span v-if="m.status === 'high'" style="color:var(--danger);font-weight:700;">↑ 偏高 ({{ calcDelta(m.series).plainText }})</span>
+                  <span v-else-if="m.status === 'improved'" style="color:var(--safe);font-weight:700;">✓ 已补足达标 ({{ calcDelta(m.series).plainText }})</span>
+                  <span v-else-if="m.status === 'watch'" style="color:var(--warn);font-weight:700;">正常内缓降 ({{ calcDelta(m.series).plainText }})</span>
+                  <span v-else style="color:var(--safe);font-weight:600;">✓ 稳定正常 ({{ calcDelta(m.series).plainText }})</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 单次特殊指标与拍片结论补充栏（让医生在同一屏内看全所有关键检查） -->
+        <div style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 280px), 1fr));gap:10px;">
+          <div class="callout-note" style="margin-top:0;">
+            <strong>🧪 单次重点抽血补充：</strong><br />
+            • <strong>26.12 其余6项防癌全正常：</strong>AFP <code>3.16</code>(≤20)、CA242 <code>2.36</code>(≤20)、NSE <code>4.86</code>(≤13)、铁蛋白 <code>125.01</code>(≤219)、β-HCG <code>&lt;0.3</code>、GH <code>&lt;0.5</code><br />
+            • <strong>26.12 血脂扩展：</strong>游离脂肪酸 <code>1.10↑</code>(0.1~0.9)、载脂蛋白B <code>1.46↑</code>(0.6~1.17)、GGT <code>33</code>(正常)<br />
+            • <strong>25.12 骨代谢：</strong>甲状旁腺素 <code>96.70↑</code>(当时维D仅50)、骨钙素 <code>11</code>、PINP <code>46.34</code>、β-CTX <code>270</code>、血沉 <code>8</code><br />
+            • <strong>24.03 性激素：</strong>雌二醇 <code>&lt;10↓</code>、FSH <code>65.94</code>（深度低雌激素达标）
+          </div>
+          <div class="callout-note safe" style="margin-top:0;">
+            <strong>🫁 历年拍片与B超一句话给医生速览：</strong><br />
+            • <strong>全身骨扫描(2次)：</strong>24.09(Tc-99m) 与 26.12(18F-NaF) 均无骨转移（仅腰椎L4/L5退变）<br />
+            • <strong>肝脏(MR+CT+B超)：</strong>25.05 肝脏增强MR已排除原S4/8疑点；现为脂肪肝 + 肝低回声(24×22mm无血流，考虑血管瘤)<br />
+            • <strong>肺部CT & 乳腺B超：</strong>双肺&lt;5mm微小结节连查5次稳定；左胸壁双腋窝零异常，右乳BI-RADS 3类(6×3mm增生)<br />
+            • <strong>其他(26.12)：</strong>甲状腺右叶囊肿3×2mm(2类)、双肾泥沙样结石(3mm)、子宫小肌瘤(10×8mm)
+          </div>
+        </div>
+      </div>
+
+      <!-- 给妈妈和家人的三句话大白话定心丸 -->
       <div class="reassure-card">
         <div class="reassure-title">
-          <span>💚 给妈妈和家人的三句话定心丸（看完这三点就心里有数了）</span>
+          <span>💚 给妈妈和家人的三句话大白话总结</span>
         </div>
         <div class="reassure-list">
           <div class="reassure-item">
-            <strong style="color:var(--safe);">1. 乳腺康复大关已过，防癌检查全优：</strong><br />
-            2021年8月手术到现在已满 <strong>5 年 4 个月</strong>！今年12月刚查的防癌指标比前两年还要低，骨扫描报告写的“腰椎退变”只是普通腰肌劳损老化，<strong>全身没有任何复发或转移</strong>，放一百个心！
+            <strong style="color:var(--safe);">1. 防癌安全（100分放心）：</strong><br />
+            手术已满 <strong>5 年 4 个月</strong>！今年12月刚查的 10 项防癌抽血全部正常（最关键的乳腺指标降到了三年最低），骨扫描、核磁和 B 超确认<strong>全身没有任何复发或转移</strong>！
           </div>
           <div class="reassure-item">
-            <strong style="color:var(--danger);">2. 胆固醇和转氨酶高，是吃“来曲唑”的常见反应：</strong><br />
-            换吃来曲唑防复发会把雌激素压低，顺带让胆固醇和脂肪容易堆在肝里。<strong>不是病情变重！</strong>妈妈身高155、体重117斤，半年慢慢减掉 <strong>6～8 斤</strong>，下次让医生评估配点温和降脂药就行。
+            <strong style="color:var(--danger);">2. 妈妈并不胖！胆固醇和转氨酶高是吃药的常见反应：</strong><br />
+            身高 <strong>1米58、体重117斤属于标准好身材</strong>！之所以胆固醇(6.88↑)和转氨酶(66.5↑)偏高，是吃来曲唑(1年)和<strong>依西美坦(近3年)</strong>压低雌激素带来的代谢变化，<strong>不是病情变重</strong>。不用节食挨饿，多快走+找医生配点温和降脂药即可。
           </div>
           <div class="reassure-item">
-            <strong style="color:var(--warn);">3. 饭后打嗝嗳气、反酸烧心，好好养胃就能好：</strong><br />
-            气血很足（血红蛋白140，一点不贫血），肠胃防癌指标也很低。主要是<strong>饭后胃排空慢、胃气顶着胃酸往上反</strong>。每顿七八分饱、饭后慢走半小时，去消化科查查幽门螺杆菌开点胃药就舒服了。
+            <strong style="color:var(--warn);">3. 饭后胃胀打嗝、反酸烧心，好好养胃很快能好：</strong><br />
+            气血很足（血红蛋白140，不贫血），肠胃防癌指标也很低。主要是<strong>饭后胃排空慢、胃气顶着胃酸往上反</strong>。记得<strong>依西美坦在饭后半小时内吃</strong>、饭后慢走半小时，去消化科查幽门螺杆菌+无痛胃镜配点胃药就舒服了。
           </div>
         </div>
       </div>
 
+      <!-- 四张快捷卡片 -->
+      <section class="kpi-strip no-print">
+        <div class="kpi-box safe" @click="switchTab('trends')">
+          <div class="kpi-top"><span>🛡️ 看防癌曲线</span><span class="tag-badge tag-safe">三年全优</span></div>
+          <div class="kpi-num">CA15-3 降至 6.04</div>
+          <div class="kpi-txt">点此查看防癌指标、转氨酶与胆固醇动态走势图 →</div>
+        </div>
+        <div class="kpi-box danger" @click="selectMetricInWorkbench('LDLC')">
+          <div class="kpi-top"><span>⚠️ 看血脂肝功</span><span class="tag-badge tag-danger">需调理</span></div>
+          <div class="kpi-num">坏胆固醇 5.08↑</div>
+          <div class="kpi-txt">已超 4.9 调理线，谷丙转氨酶 66.5↑，点此看曲线 →</div>
+        </div>
+        <div class="kpi-box info" @click="switchTab('organs')">
+          <div class="kpi-top"><span>🩺 看全身各部位</span><span class="tag-badge tag-safe">无转移</span></div>
+          <div class="kpi-num">6大部位白话汇总</div>
+          <div class="kpi-txt">骨扫描、肝核磁、肺CT、乳腺B超逐年对比 →</div>
+        </div>
+        <div class="kpi-box warn" @click="switchTab('clinical')">
+          <div class="kpi-top"><span>🥣 看病怎么问</span><span class="tag-badge tag-warn">3科清单</span></div>
+          <div class="kpi-num">养胃 + 问停药时间</div>
+          <div class="kpi-txt">乳腺科、消化科、心内科问诊话术与日常保养 →</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ================= 页面 2: 趋势曲线图 & 变化排行 ================= -->
+    <section v-show="activeTab === 'trends'">
       <div class="grid-2-asym">
         <div class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">🛡️ 最关键的防癌指标三年走势图（数字越低越安全）</h2>
-              <p class="panel-sub">整片浅绿色区域都是安全区；4 条线全都贴在最底下走，离上面的红虚线警戒线远得很！</p>
+              <h2 class="panel-title">🛡️ 最关键的防癌指标三年走势图（越低越安全）</h2>
+              <p class="panel-sub">整片浅绿色都是安全区；4 条线全都贴在最底下走，离红虚线警戒线远得很</p>
             </div>
             <div class="seg-scroll">
-              <button class="seg-btn" :class="{ active: tumorMode === 'uln' }" @click="tumorMode = 'uln'">4项放在一起看</button>
-              <button class="seg-btn" :class="{ active: tumorMode === 'CA153' }" @click="tumorMode = 'CA153'">乳腺指标(CA15-3)</button>
-              <button class="seg-btn" :class="{ active: tumorMode === 'CEA' }" @click="tumorMode = 'CEA'">全身指标(CEA)</button>
-              <button class="seg-btn" :class="{ active: tumorMode === 'CA125' }" @click="tumorMode = 'CA125'">妇科指标(CA125)</button>
-              <button class="seg-btn" :class="{ active: tumorMode === 'CA199' }" @click="tumorMode = 'CA199'">肠胃指标(CA19-9)</button>
+              <button class="seg-btn" :class="{ active: tumorMode === 'uln' }" @click="tumorMode = 'uln'">4项合看</button>
+              <button class="seg-btn" :class="{ active: tumorMode === 'CA153' }" @click="tumorMode = 'CA153'">乳腺(CA15-3)</button>
+              <button class="seg-btn" :class="{ active: tumorMode === 'CEA' }" @click="tumorMode = 'CEA'">全身(CEA)</button>
+              <button class="seg-btn" :class="{ active: tumorMode === 'CA125' }" @click="tumorMode = 'CA125'">妇科(CA125)</button>
+              <button class="seg-btn" :class="{ active: tumorMode === 'CA199' }" @click="tumorMode = 'CA199'">肠胃(CA19-9)</button>
             </div>
           </div>
           <div id="echart-tumor-main" class="echart-stage"></div>
-          <div class="callout-note safe">
-            <strong>怎么看这张图？</strong> 上面那条红虚线（100%）是医院规定的最高警戒线，超过它才要警惕。妈妈这三年来，最关键的<strong>乳腺防癌指标（今年只有 6.04，最高允许 35）</strong>和<strong>全身防癌指标 CEA（今年只有 0.77，最高允许 5.0）</strong>一直贴在地板上，而且今年降到了最低！
-          </div>
         </div>
 
         <div class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">✅ 今年12月最新：10项防癌大套餐成绩单</h2>
-              <p class="panel-sub">绿条越短代表数字越低、离最高上限越远（10项全部合格！）</p>
+              <h2 class="panel-title">✅ 今年12月最新：10项防癌套餐水位条</h2>
+              <p class="panel-sub">绿条越短代表离最高上限越远（10项全部合格！）</p>
             </div>
             <div class="seg-scroll">
               <button class="seg-btn" :class="{ active: c12ViewMode === 'bars' }" @click="c12ViewMode = 'bars'">清晰水位条</button>
@@ -189,23 +259,19 @@
             <div v-for="it in c12Items" :key="it.short" class="c12-bar-card">
               <div class="c12-bar-head">
                 <span>{{ it.name }}</span>
-                <span style="color:var(--safe);">实测 {{ it.text }} ✓</span>
+                <span style="color:var(--safe);">{{ it.text }} ✓</span>
               </div>
               <div class="c12-track">
                 <div class="c12-fill" :style="{ width: Math.max(4, (it.val / it.max) * 100).toFixed(1) + '%' }"></div>
               </div>
-              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);">
-                <span>只用了安全额度的 {{ ((it.val / it.max) * 100).toFixed(0) }}%</span>
-                <span>医院上限 ≤ {{ it.max }}</span>
+              <div style="display:flex;justify-content:space-between;font-size:0.73rem;color:var(--text-muted);">
+                <span>仅占上限 {{ ((it.val / it.max) * 100).toFixed(0) }}%</span>
+                <span>标准 ≤ {{ it.max }}</span>
               </div>
             </div>
           </div>
 
           <div v-show="c12ViewMode === 'radar'" id="echart-c12-radar" class="echart-stage"></div>
-
-          <div class="callout-note safe">
-            把乳腺、肠胃、肝脏、妇科等全身 <strong>10 项防癌指标</strong> 查了个遍，<strong>没有一个超标箭头</strong>，全都稳稳处在健康范围！
-          </div>
         </div>
       </div>
 
@@ -213,8 +279,8 @@
         <div class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">⚠️ 需要调理 1：转氨酶（脂肪肝引起的轻微发炎）</h2>
-              <p class="panel-sub">2024年完全正常，换吃来曲唑后这三次都超过了 40 的标准线</p>
+              <h2 class="panel-title">⚠️ 重点关注 1：转氨酶走势图（脂肪肝轻度发炎）</h2>
+              <p class="panel-sub">2024年初还正常，吃依西美坦这两三年连续三次超过 40 标准线</p>
             </div>
             <span class="tag-badge tag-danger">今年 66.5↑（标准 ≤40）</span>
           </div>
@@ -224,24 +290,21 @@
         <div class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">⚠️ 需要调理 2：胆固醇这1年半涨得比较快</h2>
-              <p class="panel-sub">总胆固醇涨到 6.88↑，“坏胆固醇”到了 5.08↑（超过4.9建议问医生配降脂药）</p>
+              <h2 class="panel-title">⚠️ 重点关注 2：胆固醇走势图（这一年半涨得较快）</h2>
+              <p class="panel-sub">总胆固醇涨到 6.88↑，“坏胆固醇”到 5.08↑（超4.9建议问医生配药）</p>
             </div>
-            <span class="tag-badge tag-danger">总胆固醇 6.88↑（标准 ≤5.2）</span>
+            <span class="tag-badge tag-danger">总胆固醇 6.88↑</span>
           </div>
           <div id="echart-overview-lipid" class="echart-stage compact"></div>
         </div>
       </div>
-    </main>
 
-    <!-- ================= 页面 2: 哪些指标偏高 & 历年变化 ================= -->
-    <section v-show="activeTab === 'trends'">
       <div class="grid-2-asym">
         <div class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">📊 这三年来，哪些指标变化最大？（一目了然排行）</h2>
-              <p class="panel-sub">🔴 红色是涨高超标要管的 · 🟢 绿色是变好达标或一直很安全的 · 🟡 黄色是正常范围内轻微变化的（点柱子可看下方详细图）</p>
+              <h2 class="panel-title">📊 这三年来，哪些指标变化幅度最大？</h2>
+              <p class="panel-sub">红柱是涨高要管的 · 绿柱是变好或安全的 · 黄柱是正常内轻微变化的（点柱子看下方详图）</p>
             </div>
           </div>
           <div id="echart-delta-ranking" class="echart-stage tall"></div>
@@ -251,16 +314,15 @@
           <div class="panel-head">
             <div>
               <h2 class="panel-title">⚡ 重点指标大白话卡片</h2>
-              <p class="panel-sub">点任意一张卡片，下面就会画出它的历年曲线</p>
+              <p class="panel-sub">点任意卡片切换下方详细曲线</p>
             </div>
             <div class="seg-scroll">
-              <button class="seg-btn" :class="{ active: spotFilter === 'all' }" @click="spotFilter = 'all'">全部重点</button>
-              <button class="seg-btn" :class="{ active: spotFilter === 'high' }" @click="spotFilter = 'high'">目前偏高↑</button>
-              <button class="seg-btn" :class="{ active: spotFilter === 'improved' }" @click="spotFilter = 'improved'">变好/放心✓</button>
-              <button class="seg-btn" :class="{ active: spotFilter === 'delta' }" @click="spotFilter = 'delta'">变化较大</button>
+              <button class="seg-btn" :class="{ active: spotFilter === 'all' }" @click="spotFilter = 'all'">全部</button>
+              <button class="seg-btn" :class="{ active: spotFilter === 'high' }" @click="spotFilter = 'high'">偏高↑</button>
+              <button class="seg-btn" :class="{ active: spotFilter === 'improved' }" @click="spotFilter = 'improved'">变好✓</button>
             </div>
           </div>
-          <div style="max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px;">
+          <div style="max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px;">
             <div
               v-for="card in spotlightCards"
               :key="card.key"
@@ -269,41 +331,41 @@
               @click="card.isMetric ? selectMetricInWorkbench(card.id) : null"
             >
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                <strong style="font-size:0.92rem;">{{ card.name }}</strong>
+                <strong style="font-size:0.88rem;">{{ card.name }}</strong>
                 <span class="tag-badge" :class="card.type === 'high' ? 'tag-danger' : card.type === 'watch' ? 'tag-warn' : 'tag-safe'">
                   {{ card.badgeText }}
                 </span>
               </div>
               <div class="spot-val-bar">
-                <span style="font-size:1.12rem;font-weight:800;">最新：{{ card.latestVal }}</span>
-                <span style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">{{ card.deltaText }}</span>
+                <span style="font-size:1.04rem;font-weight:800;">{{ card.latestVal }}</span>
+                <span style="font-size:0.76rem;font-weight:700;color:var(--text-muted);">{{ card.deltaText }}</span>
               </div>
-              <div style="font-size:0.82rem;color:var(--text-secondary);line-height:1.55;">{{ card.note }}</div>
+              <div style="font-size:0.79rem;color:var(--text-secondary);line-height:1.5;">{{ card.note }}</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 20项指标点选查看曲线 -->
+      <!-- 20项指标逐个看 -->
       <div id="workbench-anchor" class="panel-card">
         <div class="panel-head">
           <div>
             <h2 class="panel-title">🔍 20 项身体指标逐个看（浅绿底色就是正常安全范围）</h2>
-            <p class="panel-sub">左边点选想看的指标，右边立刻画出它的高低走势和通俗解释</p>
+            <p class="panel-sub">点选任意指标查看它的三年高低走势与通俗解释</p>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-width:100%;">
             <div class="seg-scroll">
-              <button class="seg-btn" :class="{ active: explorerCat === 'all' }" @click="setExplorerCategory('all')">全部(20项)</button>
-              <button class="seg-btn" :class="{ active: explorerCat === 'tumor' }" @click="setExplorerCategory('tumor')">防癌指标</button>
-              <button class="seg-btn" :class="{ active: explorerCat === 'liver' }" @click="setExplorerCategory('liver')">肝脏指标</button>
-              <button class="seg-btn" :class="{ active: explorerCat === 'lipid' }" @click="setExplorerCategory('lipid')">血脂胆固醇</button>
-              <button class="seg-btn" :class="{ active: explorerCat === 'bone' }" @click="setExplorerCategory('bone')">骨头/维D</button>
-              <button class="seg-btn" :class="{ active: explorerCat === 'blood' }" @click="setExplorerCategory('blood')">气血/抵抗力</button>
-              <button class="seg-btn" :class="{ active: explorerCat === 'renal' }" @click="setExplorerCategory('renal')">肾功能</button>
+              <button class="seg-btn" :class="{ active: explorerCat === 'all' }" @click="setExplorerCategory('all')">全部</button>
+              <button class="seg-btn" :class="{ active: explorerCat === 'tumor' }" @click="setExplorerCategory('tumor')">防癌</button>
+              <button class="seg-btn" :class="{ active: explorerCat === 'liver' }" @click="setExplorerCategory('liver')">肝脏</button>
+              <button class="seg-btn" :class="{ active: explorerCat === 'lipid' }" @click="setExplorerCategory('lipid')">血脂</button>
+              <button class="seg-btn" :class="{ active: explorerCat === 'bone' }" @click="setExplorerCategory('bone')">维D</button>
+              <button class="seg-btn" :class="{ active: explorerCat === 'blood' }" @click="setExplorerCategory('blood')">血常规</button>
+              <button class="seg-btn" :class="{ active: explorerCat === 'renal' }" @click="setExplorerCategory('renal')">肾功</button>
             </div>
 
-            <select v-model="compareMetricId" class="input-ctrl" style="width:auto;min-width:175px;padding:5px 9px;font-size:0.8rem;">
-              <option value="">只看这一项（显示绿色正常范围）</option>
+            <select v-model="compareMetricId" class="input-ctrl" style="width:auto;max-width:100%;padding:5px 9px;font-size:0.8rem;">
+              <option value="">只看这一项（带绿色正常范围）</option>
               <option v-for="m in allMetricsList" :key="'cmp-'+m.id" :value="m.id" :disabled="m.id === selectedMetricId">
                 同图对比：{{ m.shortName }}
               </option>
@@ -320,13 +382,13 @@
               :class="{ active: m.id === selectedMetricId }"
               @click="selectedMetricId = m.id"
             >
-              <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:0.88rem;margin-bottom:3px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:0.85rem;margin-bottom:3px;">
                 <span>{{ m.shortName }}</span>
                 <span class="tag-badge" :class="m.status === 'high' ? 'tag-danger' : m.status === 'watch' ? 'tag-warn' : 'tag-safe'">
-                  {{ m.status === 'high' ? '↑ 偏高' : m.status === 'watch' ? '留意' : m.status === 'improved' ? '✓ 补好了' : '✓ 正常' }}
+                  {{ m.status === 'high' ? '↑偏高' : m.status === 'watch' ? '留意' : m.status === 'improved' ? '✓补好' : '正常' }}
                 </span>
               </div>
-              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);">
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);">
                 <span>最新: <strong>{{ m.series[m.series.length - 1]?.value }}</strong></span>
                 <span>{{ calcDelta(m.series).plainText }}</span>
               </div>
@@ -336,69 +398,24 @@
           <div>
             <div id="echart-explorer-workbench" class="echart-stage tall"></div>
             <div v-if="activePrimaryMetric" class="callout-note">
-              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:5px;">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
                 <strong>{{ activePrimaryMetric.name }} —— {{ activePrimaryMetric.clinicalRole }}</strong>
-                <span>医院正常标准：<code>{{ activePrimaryMetric.series[activePrimaryMetric.series.length - 1]?.refText }}</code></span>
+                <span>正常标准：<code>{{ activePrimaryMetric.series[activePrimaryMetric.series.length - 1]?.refText }}</code></span>
               </div>
-              <div style="font-size:0.88rem;">{{ activePrimaryMetric.trendSummary }}</div>
+              <div>{{ activePrimaryMetric.trendSummary }}</div>
             </div>
           </div>
         </div>
       </div>
-
-      <!-- 跨年度全景数值对照表 -->
-      <div class="panel-card">
-        <div class="panel-head">
-          <div>
-            <h2 class="panel-title">📋 2024–2026 历次抽血数字对比总表（带 ↑ 箭头的是偏高项）</h2>
-            <p class="panel-sub">手机上可以左右滑动表格；点任意一行就能在上面看曲线图</p>
-          </div>
-        </div>
-        <div class="table-scroll">
-          <table class="med-table">
-            <thead>
-              <tr>
-                <th>分类</th>
-                <th>项目通俗名称</th>
-                <th>医院正常标准</th>
-                <th v-for="v in matrixVisits" :key="v">{{ visitLabelMap[v] || v }}</th>
-                <th>三年对比</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="m in allMetricsList" :key="'row-'+m.id" style="cursor:pointer;" @click="selectMetricInWorkbench(m.id)">
-                <td><span class="tag-badge tag-info">{{ catLabelMap[m.category] || m.category }}</span></td>
-                <td><strong>{{ m.name }}</strong></td>
-                <td style="color:var(--text-muted);font-size:0.8rem;">{{ m.series[m.series.length - 1]?.refText }}</td>
-                <td
-                  v-for="v in matrixVisits"
-                  :key="m.id + v"
-                  :class="{
-                    'td-high': getVisitCell(m, v)?.flag === 'high',
-                    'td-low': getVisitCell(m, v)?.flag === 'low',
-                    'td-good': m.status === 'improved' && v === '2026-12'
-                  }"
-                >
-                  <template v-if="getVisitCell(m, v)">
-                    {{ getVisitCell(m, v).value }}{{ getVisitCell(m, v).flag === 'high' ? ' ↑偏高' : getVisitCell(m, v).flag === 'low' ? ' ↓偏低' : '' }}
-                  </template>
-                  <span v-else style="opacity:0.4;">未查</span>
-                </td>
-                <td><strong>{{ calcDelta(m.series).plainText }}</strong></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
     </section>
 
-    <!-- ================= 页面 3: 全身各部位检查 & 五年历程 ================= -->
+    <!-- ================= 页面 3: 全身各部位拍片/B超结果 ================= -->
     <section v-show="activeTab === 'organs'">
       <div class="panel-card">
         <div class="panel-head">
           <div>
             <h2 class="panel-title">🩺 全身 6 大部位历次拍片/B超结果（大白话汇总）</h2>
-            <p class="panel-sub">把 B 超、增强 CT、肝脏核磁共振、两次全身骨扫描放在一起核对，每个部位都清清楚楚</p>
+            <p class="panel-sub">综合 B 超、增强 CT、肝脏核磁共振、两次全身骨扫描，每个部位都清清楚楚</p>
           </div>
           <span class="tag-badge tag-safe">全身各部位均排除肿瘤转移 ✓</span>
         </div>
@@ -406,7 +423,7 @@
         <div class="grid-2-even" style="margin-bottom:0;">
           <div v-for="org in baseData.organSurveillance" :key="org.organ" class="organ-card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <strong style="font-size:1rem;">{{ org.organ }}</strong>
+              <strong style="font-size:0.96rem;">{{ org.organ }}</strong>
               <span class="tag-badge" :class="org.riskLevel === 'safe' ? 'tag-safe' : org.riskLevel === 'benign' ? 'tag-info' : 'tag-warn'">
                 {{ org.badge }}
               </span>
@@ -434,27 +451,27 @@
         <div>
           <div v-for="(ms, idx) in reversedMilestones" :key="ms.id" class="milestone-row" :class="{ highlight: idx === 0 }">
             <div>
-              <div style="font-weight:800;color:var(--brand);font-size:0.96rem;">{{ ms.date }}</div>
-              <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">{{ ms.postOp }}</div>
+              <div style="font-weight:800;color:var(--brand);font-size:0.94rem;">{{ ms.date }}</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">{{ ms.postOp }}</div>
               <button
                 v-if="ms.hasUploadedReports"
                 class="ui-btn ui-btn-outline no-print"
-                style="margin-top:8px;padding:5px 10px;font-size:0.78rem;"
+                style="margin-top:8px;padding:4px 10px;font-size:0.76rem;"
                 @click="jumpToBatchReports(ms.id)"
               >
                 翻看这次的 {{ ms.reportCount }} 份检查单 →
               </button>
             </div>
             <div>
-              <div style="font-weight:800;font-size:1rem;">{{ ms.title }}</div>
-              <div v-if="ms.tumorStatus" style="font-size:0.85rem;color:var(--safe);font-weight:700;margin-top:3px;">
+              <div style="font-weight:800;font-size:0.96rem;">{{ ms.title }}</div>
+              <div v-if="ms.tumorStatus" style="font-size:0.83rem;color:var(--safe);font-weight:700;margin-top:3px;">
                 {{ ms.tumorStatus }}
               </div>
-              <ul v-if="ms.keyFindings" style="margin-top:7px;padding-left:18px;font-size:0.86rem;color:var(--text-secondary);line-height:1.65;">
-                <li v-for="(kf, kIdx) in ms.keyFindings" :key="kIdx" style="margin-bottom:4px;">{{ kf }}</li>
+              <ul v-if="ms.keyFindings" style="margin-top:6px;padding-left:18px;font-size:0.84rem;color:var(--text-secondary);line-height:1.6;">
+                <li v-for="(kf, kIdx) in ms.keyFindings" :key="kIdx" style="margin-bottom:3px;">{{ kf }}</li>
               </ul>
-              <p v-else style="font-size:0.86rem;color:var(--text-secondary);margin-top:5px;line-height:1.6;">{{ ms.summary }}</p>
-              <div v-if="ms.pendingInfo" style="margin-top:7px;font-size:0.82rem;color:var(--warn);font-weight:600;">
+              <p v-else style="font-size:0.84rem;color:var(--text-secondary);margin-top:5px;line-height:1.6;">{{ ms.summary }}</p>
+              <div v-if="ms.pendingInfo" style="margin-top:6px;font-size:0.8rem;color:var(--warn);font-weight:600;">
                 💡 {{ ms.pendingInfo }}
               </div>
             </div>
@@ -463,99 +480,97 @@
       </div>
     </section>
 
-    <!-- ================= 页面 4: 养胃护肝建议 & 看病问诊单 ================= -->
+    <!-- ================= 页面 4: 养胃调脂指南 & 问诊单 ================= -->
     <section v-show="activeTab === 'clinical'">
-      <!-- 专题一：养胃 -->
       <div class="panel-card">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">🥣 第一件事：最近胃不舒服、吃完饭爱打嗝反酸，是怎么回事？怎么养？</h2>
-            <p class="panel-sub">妈妈平时就有嗳气胃不适，吃完饭更明显，偶尔反酸烧心——先别担心，检查结果很让人放心！</p>
+            <h2 class="panel-title">🥣 第一件事：最近胃不舒服、吃完饭爱打嗝反酸，怎么养？</h2>
+            <p class="panel-sub">平时就有嗳气胃不适，吃完饭更明显，偶尔反酸烧心——检查结果很让人放心！</p>
           </div>
           <span class="tag-badge tag-warn">胃消化偏慢 + 胃酸反流</span>
         </div>
 
         <div class="grid-3-even">
           <div class="organ-card">
-            <strong style="font-size:0.92rem;color:var(--safe);">✅ 为什么说不用害怕？（三大放心证据）</strong>
-            <ul style="margin-top:8px;padding-left:16px;font-size:0.85rem;color:var(--text-secondary);line-height:1.65;">
-              <li><strong>肠胃防癌指标极低：</strong>CEA 只有 <code>0.77</code>，肠胃指标 CA19-9 只有 <code>4.26</code>（上限35），三年一直在往下降。</li>
-              <li><strong>一点都没贫血：</strong>血红蛋白高达 <code>140</code>，说明胃里没有暗暗出血的坏毛病。</li>
-              <li><strong>胆囊胰腺干干净净：</strong>B超和CT证实没有胆结石，也没有吃伤胃的止痛药或碳酸钙片。</li>
+            <strong style="font-size:0.9rem;color:var(--safe);">✅ 三大放心证据（不是坏毛病）</strong>
+            <ul style="margin-top:8px;padding-left:16px;font-size:0.83rem;color:var(--text-secondary);line-height:1.6;">
+              <li><strong>肠胃防癌指标极低：</strong>CEA 只有 <code>0.77</code>，肠胃指标 CA19-9 只有 <code>4.26</code>（上限35），连年下降。</li>
+              <li><strong>一点都没贫血：</strong>血红蛋白高达 <code>140</code>，胃里没有慢性出血。</li>
+              <li><strong>胆囊胰腺干净：</strong>无胆结石，平时也没吃伤胃的止痛药或碳酸钙片。</li>
             </ul>
           </div>
 
           <div class="organ-card">
-            <strong style="font-size:0.92rem;color:var(--warn);">🔎 为什么吃完饭会加重？</strong>
-            <ul style="margin-top:8px;padding-left:16px;font-size:0.85rem;color:var(--text-secondary);line-height:1.65;">
-              <li><strong>胃往下排得慢、窝气：</strong>吃完饭食物在胃里停得久，容易产生气体往上顶，就一直打嗝嗳气。</li>
-              <li><strong>胃气带着胃酸往上反：</strong>顶气的时候胃酸顺着窜到食管下头，就会觉得反酸水、胸口发热烧心（肚子里有脂肪肝也会让饭后肚子压力大一点）。</li>
-              <li><strong>还没查过幽门螺杆菌：</strong>胃里如果有这种常见小细菌，也很容易爱胀气反酸。</li>
+            <strong style="font-size:0.9rem;color:var(--warn);">🔎 为什么吃完饭会加重？</strong>
+            <ul style="margin-top:8px;padding-left:16px;font-size:0.83rem;color:var(--text-secondary);line-height:1.6;">
+              <li><strong>胃往下排得慢、窝气：</strong>吃完饭食物在胃里停得久，产生气体往上顶，就一直打嗝嗳气。</li>
+              <li><strong>胃气带着胃酸往上反：</strong>顶气时胃酸窜到食管下头，就会反酸水、烧心。</li>
+              <li><strong>待查幽门螺杆菌：</strong>胃里若有这种常见小细菌，也很容易胀气反酸。</li>
             </ul>
           </div>
 
           <div class="organ-card">
-            <strong style="font-size:0.92rem;color:var(--brand);">🌿 在家吃饭 4 个小习惯 + 去医院查两项</strong>
-            <ul style="margin-top:8px;padding-left:16px;font-size:0.85rem;color:var(--text-secondary);line-height:1.65;">
-              <li><strong>去消化内科做两项小检查：</strong>① <strong>吹口气</strong>（C13/C14查幽门螺杆菌）；② <strong>做个无痛胃镜</strong>。妈妈之前没吃过胃药，对症吃点护胃助消化的药效果会特别好！</li>
-              <li><strong>吃饭习惯：</strong>每顿吃<strong>七八分饱</strong>；少吃红薯、糯米、甜食、浓茶和汤泡饭；<strong>吃完饭站着或慢走半小时</strong>（千万别马上坐沙发或躺下）；睡前 3 小时不吃东西。</li>
+            <strong style="font-size:0.9rem;color:var(--brand);">🌿 去消化科查两项 + 吃饭吃药小细节</strong>
+            <ul style="margin-top:8px;padding-left:16px;font-size:0.83rem;color:var(--text-secondary);line-height:1.6;">
+              <li><strong>消化内科做两项小检查：</strong>① <strong>吹口气</strong>（查幽门螺杆菌）；② <strong>无痛胃镜</strong>。之前没吃过胃药，对症吃点护胃助消化药好得很快！</li>
+              <li><strong>日常细节：</strong><strong>依西美坦记得在饭后半小时内吃</strong>（减少空腹刺激胃）；每顿七八分饱，少吃红薯糯米甜食浓茶；<strong>饭后站着或慢走半小时</strong>。</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <!-- 专题二：降胆固醇与脂肪肝 -->
       <div class="panel-card">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">❤️ 第二件事：胆固醇高 + 脂肪肝转氨酶偏高，怎么轻松管住？</h2>
-            <p class="panel-sub">把“吃来曲唑 → 胆固醇高 → 脂肪肝转氨酶高”的前因后果讲明白，心里就不慌了</p>
+            <h2 class="panel-title">❤️ 第二件事：人并不胖（1米58 / 117斤），为什么胆固醇高、脂肪肝转氨酶高？</h2>
+            <p class="panel-sub">把「他莫昔芬 → 1年来曲唑 → 近3年依西美坦」引起血脂和肝脂肪变化的真相讲清楚</p>
           </div>
-          <span class="tag-badge tag-danger">5年用药评估 + 慢慢减重6～8斤</span>
+          <span class="tag-badge tag-danger">问清停药时间 + 温和调脂</span>
         </div>
 
         <div class="grid-3-even">
           <div class="organ-card">
-            <strong style="font-size:0.92rem;">💡 为什么换吃“来曲唑”以后它们高了？</strong>
-            <ul style="margin-top:8px;padding-left:16px;font-size:0.85rem;color:var(--text-secondary);line-height:1.65;">
-              <li>2024年春天转氨酶还是完全正常的（25.5）。后来换吃<strong>来曲唑</strong>防乳腺复发，它把体内雌激素压得很低——这是防癌的好事，但顺带会让身体<strong>清理胆固醇变慢、脂肪容易往肝里跑</strong>。</li>
-              <li>妈妈一直没吃护肝药，现在转氨酶 <code>66.5↑</code>（正常≤40）只是轻度超标，肝脏排毒和白蛋白营养底子（<code>50.1</code>）依然顶呱呱！</li>
+            <strong style="font-size:0.9rem;">💡 破案了：不是吃胖的，是防复发药的反应！</strong>
+            <ul style="margin-top:8px;padding-left:16px;font-size:0.83rem;color:var(--text-secondary);line-height:1.6;">
+              <li>身高 <code>1米58</code>、体重 <code>117 斤</code>（指数 <code>23.4</code>），<strong>完全是标准正常身材</strong>，甘油三酯(1.51)也没超标！</li>
+              <li>之所以胆固醇和转氨酶高，是因为<strong>来曲唑(1年) + 依西美坦(近3年)</strong>把雌激素压低防复发后，身体清理胆固醇变慢、脂肪偏爱往肝里存。肝脏排毒和白蛋白(<code>50.1</code>)依然顶呱呱！</li>
             </ul>
           </div>
 
           <div class="organ-card">
-            <strong style="font-size:0.92rem;color:var(--danger);">🩺 血压很好！但胆固醇高要问问医生</strong>
-            <ul style="margin-top:8px;padding-left:16px;font-size:0.85rem;color:var(--text-secondary);line-height:1.65;">
-              <li><strong>血压 <code>117/85</code> 很正常</strong>，没有高血压，这对脑血管是非常好的保护！</li>
-              <li>不过<strong>总胆固醇 <code>6.88↑</code>、“坏胆固醇” <code>5.08↑</code></strong> 已经超过了 <code>4.9</code> 的吃药调理线，加上以前头CT提过轻度脑血管硬化，下次让心内科/内分泌医生看看要不要配一点温和不伤肝的降脂药（转氨酶66.5完全不影响吃降脂药）。</li>
+            <strong style="font-size:0.9rem;color:var(--danger);">🩺 血压很好！胆固醇高要找医生配药</strong>
+            <ul style="margin-top:8px;padding-left:16px;font-size:0.83rem;color:var(--text-secondary);line-height:1.6;">
+              <li><strong>血压 <code>117/85</code> 很正常</strong>，没有高血压，对脑血管保护很好！</li>
+              <li>但药物引起的<strong>总胆固醇 <code>6.88↑</code>、坏胆固醇 <code>5.08↑</code></strong> 光靠少吃油很难自己降下，且已超过 <code>4.9</code> 调理线，下次让心内科/内分泌医生评估配一点温和不伤肝的降脂药。</li>
             </ul>
           </div>
 
           <div class="organ-card">
-            <strong style="font-size:0.92rem;color:var(--brand);">🎯 最省钱管用的办法：半年减 6～8 斤</strong>
-            <ul style="margin-top:8px;padding-left:16px;font-size:0.85rem;color:var(--text-secondary);line-height:1.65;">
-              <li>妈妈身高 <code>155</code>、体重 <code>117 斤</code>，其实只比标准线超了一丁点！<strong>千万别挨饿节食</strong>，只要晚饭少吃两口精白米面、少吃油炸甜点，每天快走散步，花半年慢慢降到 <strong>109～111 斤</strong>，脂肪肝、转氨酶和饭后反酸都会一起好转！</li>
-              <li>另外肾里有 3 毫米泥沙样小结晶，记得<strong>白天多喝温开水</strong>冲一冲；继续滴维D3，每天喝杯牛奶或无糖酸奶补钙。</li>
+            <strong style="font-size:0.9rem;color:var(--brand);">🎯 不用挨饿减肥！做好这 3 件事就够了</strong>
+            <ul style="margin-top:8px;padding-left:16px;font-size:0.83rem;color:var(--text-secondary);line-height:1.6;">
+              <li><strong>① 问清依西美坦停药时间：</strong>术后已满5年4个月，问主任是现在能停还是再吃1年把后两种药凑满5年。</li>
+              <li><strong>② 快走消肝脂（不节食）：</strong>少吃油炸甜点，每天快走散步半小时把肝里的脂肪烧掉。</li>
+              <li><strong>③ 多喝温水 + 维D牛奶：</strong>白天多喝温水冲走肾里3毫米小结晶；继续滴维D3、喝牛奶护骨头。</li>
             </ul>
           </div>
         </div>
       </div>
 
-      <!-- 下次去医院问医生清单 + 家庭备忘本 -->
       <div class="grid-2-even">
         <div class="panel-card">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">📋 下次去湘雅二医院，照着这 4 条问医生就行</h2>
-              <p class="panel-sub">可以直接拿手机给医生看，或者点右上角「打印带去医院」</p>
+              <h2 class="panel-title">📋 下次去湘雅二医院，照着这 4 条问医生</h2>
+              <p class="panel-sub">直接拿手机给医生看，或点顶部「打印给医生」</p>
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:11px;">
+          <div style="display:flex;flex-direction:column;gap:10px;">
             <div v-for="q in baseData.pendingQuestions" :key="q.id" class="organ-card">
-              <div style="font-weight:800;font-size:0.92rem;color:var(--brand);margin-bottom:5px;">
+              <div style="font-weight:800;font-size:0.9rem;color:var(--brand);margin-bottom:4px;">
                 {{ q.title }}
               </div>
-              <div style="font-size:0.84rem;color:var(--text-secondary);line-height:1.65;">{{ q.why }}</div>
+              <div style="font-size:0.82rem;color:var(--text-secondary);line-height:1.6;">{{ q.why }}</div>
             </div>
           </div>
         </div>
@@ -563,40 +578,40 @@
         <div class="panel-card no-print">
           <div class="panel-head">
             <div>
-              <h2 class="panel-title">📝 家庭健康备忘本 & 新化验单试填</h2>
-              <p class="panel-sub">平时测了血压体重或医生说了新医嘱，可以随手记在下面（保存在当前手机/电脑里）</p>
+              <h2 class="panel-title">📝 家庭健康备忘本 & 新化验试填</h2>
+              <p class="panel-sub">随手记录新医嘱或试填下次化验数字（保存在当前手机/电脑中）</p>
             </div>
             <span v-if="saveToast" class="tag-badge tag-safe">✓ 已记好</span>
           </div>
 
-          <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;flex-direction:column;gap:9px;">
             <div>
-              <label style="font-size:0.82rem;font-weight:700;">手术类型备注</label>
+              <label style="font-size:0.8rem;font-weight:700;">手术类型备注</label>
               <input v-model="profileForm.pathology" class="input-ctrl" />
             </div>
             <div>
-              <label style="font-size:0.82rem;font-weight:700;">目前吃的防复发药</label>
+              <label style="font-size:0.8rem;font-weight:700;">防复发吃药过程</label>
               <input v-model="profileForm.endocrine" class="input-ctrl" />
             </div>
             <div>
-              <label style="font-size:0.82rem;font-weight:700;">平时吃的营养品 / 其他药</label>
+              <label style="font-size:0.8rem;font-weight:700;">平时营养品 / 其他药</label>
               <input v-model="profileForm.otherMeds" class="input-ctrl" />
             </div>
             <div>
-              <label style="font-size:0.82rem;font-weight:700;">身体感受、身高体重与血压记录</label>
+              <label style="font-size:0.8rem;font-weight:700;">身体感受、身高体重与血压</label>
               <textarea v-model="profileForm.giNotes" class="input-ctrl" rows="2"></textarea>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button class="ui-btn ui-btn-primary" @click="saveProfile">💾 保存在本机</button>
-              <button class="ui-btn ui-btn-outline" @click="exportSupplementJson">⬇ 下载备份文件</button>
+              <button class="ui-btn ui-btn-outline" @click="exportSupplementJson">⬇ 下载备份</button>
             </div>
           </div>
 
-          <hr style="margin:16px 0;border:none;border-top:1px solid var(--border-subtle);" />
+          <hr style="margin:14px 0;border:none;border-top:1px solid var(--border-subtle);" />
 
           <div>
-            <strong style="font-size:0.88rem;">➕ 拿到新化验单想先看看曲线变化？在下面试填一个数：</strong>
-            <div style="display:grid;grid-template-columns:1.3fr 1fr 0.8fr auto;gap:8px;margin-top:8px;align-items:end;">
+            <strong style="font-size:0.85rem;">➕ 拿到新化验单想先试看表格和曲线？</strong>
+            <div class="add-point-grid">
               <select v-model="newPointForm.metricId" class="input-ctrl">
                 <option v-for="m in allMetricsList" :key="'opt-'+m.id" :value="m.id">{{ m.shortName }}</option>
               </select>
@@ -615,77 +630,77 @@
       </div>
     </section>
 
-    <!-- ================= 页面 5: 38份检查报告白话解读库 ================= -->
+    <!-- ================= 页面 5: 38份检查单白话解读库 ================= -->
     <section v-show="activeTab === 'reports'">
       <div class="panel-card">
         <div class="panel-head">
           <div>
-            <h2 class="panel-title">🗂 湘雅二医院 38 份检查单 · 每份都配好了大白话解读</h2>
-            <p class="panel-sub">上面直接看通俗易懂的【大白话解读】，点下方按钮也能随时展开医院原始报告文字给医生看</p>
+            <h2 class="panel-title">🗂 湘雅二医院 38 份检查单 · 每份都配好大白话解读</h2>
+            <p class="panel-sub">上面看通俗【大白话解读】，点下方按钮也能展开医院原报告文字给医生看</p>
           </div>
-          <span class="tag-badge tag-info">当前显示 {{ filteredReports.length }} / {{ baseData.reports?.length }} 份</span>
+          <span class="tag-badge tag-info">显示 {{ filteredReports.length }} / {{ baseData.reports?.length }} 份</span>
         </div>
 
-        <div class="no-print" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px;">
+        <div class="no-print" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
           <div class="seg-scroll">
-            <button class="seg-btn" :class="{ active: repBatch === 'all' }" @click="repBatch = 'all'">全部(38份)</button>
-            <button class="seg-btn" :class="{ active: repBatch === '2026-12' }" @click="repBatch = '2026-12'">今年12月(7份)</button>
-            <button class="seg-btn" :class="{ active: repBatch === '2025-12' }" @click="repBatch = '2025-12'">25年12月(11份)</button>
-            <button class="seg-btn" :class="{ active: repBatch === '2025-05' }" @click="repBatch = '2025-05'">25年5月(8份)</button>
-            <button class="seg-btn" :class="{ active: repBatch === '2024-09' }" @click="repBatch = '2024-09'">24年9月(5份)</button>
-            <button class="seg-btn" :class="{ active: repBatch === '2024-03' }" @click="repBatch = '2024-03'">24年3月(7份)</button>
+            <button class="seg-btn" :class="{ active: repBatch === 'all' }" @click="repBatch = 'all'">全部(38)</button>
+            <button class="seg-btn" :class="{ active: repBatch === '2026-12' }" @click="repBatch = '2026-12'">26年12月(7)</button>
+            <button class="seg-btn" :class="{ active: repBatch === '2025-12' }" @click="repBatch = '2025-12'">25年12月(11)</button>
+            <button class="seg-btn" :class="{ active: repBatch === '2025-05' }" @click="repBatch = '2025-05'">25年5月(8)</button>
+            <button class="seg-btn" :class="{ active: repBatch === '2024-09' }" @click="repBatch = '2024-09'">24年9月(5)</button>
+            <button class="seg-btn" :class="{ active: repBatch === '2024-03' }" @click="repBatch = '2024-03'">24年3月(7)</button>
           </div>
 
-          <select v-model="repCat" class="input-ctrl" style="width:auto;min-width:145px;">
+          <select v-model="repCat" class="input-ctrl" style="width:auto;min-width:135px;">
             <option value="all">所有检查类型</option>
             <option value="肿瘤标志物">防癌抽血指标</option>
             <option value="生化/肝肾血脂">肝功 / 血脂 / 肾功</option>
             <option value="超声检查">B超 / 彩超</option>
             <option value="CT/MRI影像">CT / 核磁共振</option>
             <option value="核医学/ECT">全身骨扫描</option>
-            <option value="骨代谢/内分泌">骨头营养 / 维生素D</option>
-            <option value="血常规">血常规（看气血抵抗力）</option>
+            <option value="骨代谢/内分泌">骨头营养 / 维D</option>
+            <option value="血常规">血常规(气血抵抗力)</option>
           </select>
 
-          <label style="font-size:0.84rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-            <input type="checkbox" v-model="repOnlyAbn" /> 只看有偏高/需留意的单子
+          <label style="font-size:0.82rem;font-weight:700;display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+            <input type="checkbox" v-model="repOnlyAbn" /> 只看有偏高/留意项
           </label>
 
           <input
             v-model="repKeyword"
             class="input-ctrl"
-            style="flex:1;min-width:200px;"
-            placeholder="搜你想看的词（比如：骨扫描、脂肪肝、胆固醇、维生素D、结石...）"
+            style="flex:1;min-width:180px;"
+            placeholder="搜索（如：骨扫描、脂肪肝、胆固醇、维D、结石...）"
           />
         </div>
 
         <div class="reports-cards-grid">
           <div v-for="r in filteredReports" :key="r.id" class="rep-card" :class="{ abn: r.hasAbnormal }">
             <div>
-              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--text-muted);">
+              <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--text-muted);gap:6px;flex-wrap:wrap;">
                 <span><strong>{{ r.date.slice(0, 10) }}</strong> · {{ plainCatMap[r.category] || r.category }}</span>
                 <span>单号 <code>{{ r.reportNo }}</code></span>
               </div>
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:6px 0;">
-                <h3 style="font-size:0.96rem;font-weight:800;">{{ r.title }}</h3>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:5px 0;flex-wrap:wrap;">
+                <h3 style="font-size:0.93rem;font-weight:800;">{{ r.title }}</h3>
                 <span class="tag-badge" :class="r.hasAbnormal ? 'tag-warn' : 'tag-safe'">{{ r.tag }}</span>
               </div>
-              <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:8px;">
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:7px;">
                 {{ r.dept }} · {{ r.doctor }}
               </div>
-              <div style="background:var(--bg-subtle);padding:10px 12px;border-radius:8px;font-size:0.86rem;line-height:1.6;">
+              <div style="background:var(--bg-subtle);padding:9px 11px;border-radius:8px;font-size:0.84rem;line-height:1.58;">
                 {{ r.conclusion }}
               </div>
 
-              <div style="margin-top:8px;">
+              <div style="margin-top:7px;">
                 <button
                   class="ui-btn ui-btn-outline no-print"
-                  style="padding:4px 10px;font-size:0.76rem;"
+                  style="padding:4px 9px;font-size:0.74rem;"
                   @click="toggleReportDetail(r.id)"
                 >
                   {{ expandedReports[r.id] ? '收起医院原报告详细数字 ▲' : '查看医院原报告详细数字（给医生看）▼' }}
                 </button>
-                <div v-show="expandedReports[r.id]" style="margin-top:8px;font-size:0.8rem;color:var(--text-secondary);line-height:1.55;background:var(--bg-subtle);padding:8px 10px;border-radius:6px;">
+                <div v-show="expandedReports[r.id]" style="margin-top:7px;font-size:0.78rem;color:var(--text-secondary);line-height:1.55;background:var(--bg-subtle);padding:8px 10px;border-radius:6px;word-break:break-word;">
                   {{ r.detail }}
                 </div>
               </div>
@@ -696,10 +711,10 @@
                 v-for="(img, idx) in r.localImages"
                 :key="img"
                 class="ui-btn ui-btn-outline"
-                style="padding:4px 10px;font-size:0.75rem;"
+                style="padding:4px 9px;font-size:0.74rem;"
                 @click="openReportImage(r, img)"
               >
-                {{ isLocalServer ? '🖼 看医院检查单原图' : '🔒 原图隐私保护说明' }}{{ r.localImages.length > 1 ? ' 第' + (idx + 1) + '页' : '' }}
+                {{ isLocalServer ? '🖼 看检查单原图' : '🔒 原图隐私说明' }}{{ r.localImages.length > 1 ? ' 第' + (idx + 1) + '页' : '' }}
               </button>
             </div>
           </div>
@@ -707,19 +722,32 @@
       </div>
     </section>
 
-    <!-- 弹窗：本机原图灯箱 / 公网隐私说明 -->
+    <!-- 弹窗：点表格任意一行即刻弹出走势曲线 / 查看本机原图 / 公网隐私说明 -->
     <div v-if="modalState.open" class="modal-mask" @click="modalState.open = false">
       <div class="modal-dialog" @click.stop>
         <div class="modal-head">
-          <strong>{{ modalState.title }}</strong>
-          <button class="ui-btn ui-btn-primary" style="padding:4px 12px;" @click="modalState.open = false">关闭 ✕</button>
+          <strong style="font-size:0.95rem;">{{ modalState.title }}</strong>
+          <button class="ui-btn ui-btn-primary" style="padding:4px 12px;flex-shrink:0;" @click="modalState.open = false">关闭 ✕</button>
         </div>
-        <div class="modal-scroll" v-if="modalState.mode === 'image'" style="background:#0f172a;text-align:center;">
+
+        <div class="modal-scroll" v-if="modalState.mode === 'metric' && modalState.metric">
+          <div id="echart-modal-metric" class="echart-stage"></div>
+          <div class="callout-note" style="margin-top:10px;">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+              <strong>{{ modalState.metric.clinicalRole }}</strong>
+              <span>正常标准：<code>{{ modalState.metric.series[modalState.metric.series.length - 1]?.refText }}</code> ({{ modalState.metric.unit }})</span>
+            </div>
+            <div>{{ modalState.metric.trendSummary }}</div>
+          </div>
+        </div>
+
+        <div class="modal-scroll" v-else-if="modalState.mode === 'image'" style="background:#0f172a;text-align:center;">
           <img :src="modalState.imgUrl" alt="检查报告原图" style="max-width:100%;height:auto;border-radius:6px;" />
         </div>
+
         <div class="modal-scroll" v-else>
-          <p style="font-size:0.9rem;margin-bottom:10px;line-height:1.65;">
-            为了保护妈妈的真实姓名和医院条码隐私，<strong>60 张原始检查单照片只存放在家里电脑文件夹中，没有上传到公开网站上</strong>（单子上的每一项结果和数字都已经完整提取在卡片里了）。
+          <p style="font-size:0.88rem;margin-bottom:10px;line-height:1.6;">
+            为了保护妈妈的真实姓名和医院条码隐私，<strong>60 张原始检查单照片只存放在家里电脑文件夹中，没有上传到公开网站上</strong>（单子上的每一项结果和数字都已经完整提取在表格和卡片里了）。
           </p>
           <div class="callout-note">
             <strong>家里电脑存档位置：</strong><code>{{ modalState.hintPath }}</code>
@@ -729,10 +757,10 @@
     </div>
   </div>
 
-  <script src="assets/lib/vue.global.prod.js?v=e19a239465"></script>
-  <script src="assets/js/data.bundle.js?v=e19a239465"></script>
-  <script src="assets/lib/echarts.min.js?v=e19a239465"></script>
-  <script src="assets/js/charts.js?v=e19a239465"></script>
-  <script src="assets/js/app.js?v=e19a239465"></script>
+  <script src="assets/lib/vue.global.prod.js?v=9df6307377"></script>
+  <script src="assets/js/data.bundle.js?v=9df6307377"></script>
+  <script src="assets/lib/echarts.min.js?v=9df6307377"></script>
+  <script src="assets/js/charts.js?v=9df6307377"></script>
+  <script src="assets/js/app.js?v=9df6307377"></script>
 </body>
 </html>

@@ -34,6 +34,14 @@
     if (!inst) {
       inst = window.echarts.init(el);
       instances.set(domId, inst);
+      if (typeof window.ResizeObserver !== "undefined") {
+        const ro = new window.ResizeObserver(() => {
+          try {
+            inst.resize();
+          } catch (e) {}
+        });
+        ro.observe(el);
+      }
     }
     return inst;
   }

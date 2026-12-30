@@ -411,49 +411,136 @@
   margin: 8px 0;
 }
 
-/* Responsive Data Table */
+/* Responsive Data Table — 首屏医生速览双端自适应总表 */
 .table-scroll {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   -webkit-overflow-scrolling: touch;
+  background: var(--bg-surface);
 }
 
 .med-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.83rem;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .med-table th,
 .med-table td {
-  padding: 10px 12px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--border-subtle);
   text-align: left;
-  white-space: nowrap;
 }
 
 .med-table th {
   background: var(--bg-subtle);
   color: var(--text-muted);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.med-table tr:last-child td {
+  border-bottom: none;
+}
+
+.med-table tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.med-table .col-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--bg-surface);
+  box-shadow: 1px 0 0 var(--border-subtle);
+}
+
+.med-table thead .col-sticky {
+  background: var(--bg-subtle);
+  z-index: 3;
+}
+
+.med-table .col-num {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.med-table .col-latest {
+  background: rgba(37, 99, 235, 0.035);
   font-weight: 700;
 }
 
+.mob-ref-sub {
+  display: none;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
 .td-high {
-  color: var(--danger);
-  font-weight: 800;
-  background: var(--danger-bg);
+  color: var(--danger) !important;
+  font-weight: 800 !important;
+  background: var(--danger-bg) !important;
 }
 
 .td-low {
-  color: var(--warn);
-  font-weight: 800;
-  background: var(--warn-bg);
+  color: var(--warn) !important;
+  font-weight: 800 !important;
+  background: var(--warn-bg) !important;
 }
 
 .td-good {
-  color: var(--safe);
-  font-weight: 800;
+  color: var(--safe) !important;
+  font-weight: 800 !important;
+  background: var(--safe-bg) !important;
+}
+
+/* 手机端表格特调：隐藏次要宽列，把参考值折入首列，让 4 个年份数字在一屏内同时完整显示！ */
+@media (max-width: 860px) {
+  .hide-on-mob {
+    display: none !important;
+  }
+  .mob-ref-sub {
+    display: block;
+  }
+  .med-table {
+    font-size: 0.78rem;
+  }
+  .med-table th,
+  .med-table td {
+    padding: 7px 5px;
+  }
+  .med-table .col-sticky {
+    min-width: 118px;
+    max-width: 136px;
+    padding-left: 8px;
+    padding-right: 6px;
+    white-space: normal;
+    line-height: 1.3;
+  }
+  .med-table .col-num {
+    min-width: 52px;
+  }
+}
+
+@media (max-width: 600px) {
+  .kpi-box {
+    padding: 10px 11px;
+  }
+  .kpi-top {
+    font-size: 0.72rem;
+  }
+  .kpi-num {
+    font-size: 0.98rem;
+  }
+  .kpi-txt {
+    font-size: 0.73rem;
+  }
 }
 
 /* Organ Surveillance & Timeline */
@@ -518,7 +605,7 @@
 /* Reports Cards */
 .reports-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: 13px;
 }
 @media (max-width: 480px) {

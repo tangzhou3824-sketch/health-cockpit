@@ -2,7 +2,7 @@
 (function () {
   const { createApp, ref, reactive, computed, watch, onMounted, nextTick } = window.Vue;
 
-  const STORAGE_PROFILE = "health_cockpit_profile_v3_plain";
+  const STORAGE_PROFILE = "health_cockpit_profile_v4_plain";
   const STORAGE_POINTS = "health_cockpit_points_v2";
   const STORAGE_PREFS = "health_cockpit_prefs_v2";
 
@@ -18,7 +18,8 @@
       const isDark = ref(false);
       const largeFont = ref(false);
 
-      // Tab 1 默认展示最直观的“清晰水位条”
+      // 首屏总表筛选状态
+      const homeTableFilter = ref("all");
       const tumorMode = ref("uln");
       const c12ViewMode = ref("bars");
 
@@ -40,7 +41,8 @@
         mode: "image",
         title: "",
         imgUrl: "",
-        hintPath: ""
+        hintPath: "",
+        metric: null
       });
 
       const saveToast = ref(false);
@@ -118,7 +120,7 @@
       const heroSubtypeLabel = computed(() => {
         if (baseData.patient?.therapyBadge) return baseData.patient.therapyBadge;
         const parts = [profileForm.pathology, profileForm.endocrine].filter(Boolean);
-        return parts.length ? parts.join(" · ") : "正在吃：来曲唑 + 维生素D3滴剂";
+        return parts.length ? parts.join(" · ") : "正在吃：依西美坦(近3年) + 维D3滴剂";
       });
 
       const spotlightCards = computed(() => {
@@ -174,6 +176,22 @@
 
       const allMetricsList = computed(() => Object.values(baseData.metrics));
 
+      const homeFilteredMetrics = computed(() => {
+        return allMetricsList.value.filter((m) => {
+          if (homeTableFilter.value === "abnormal") {
+            return m.status === "high" || m.status === "watch" || m.status === "improved";
+          }
+          if (homeTableFilter.value === "tumor") return m.category === "tumor";
+          if (homeTableFilter.value === "liver_lipid") {
+            return m.category === "liver" || m.category === "lipid";
+          }
+          if (homeTableFilter.value === "other") {
+            return m.category === "bone" || m.category === "blood" || m.category === "renal";
+          }
+          return true;
+        });
+      });
+
       const explorerMetrics = computed(() =>
         allMetricsList.value.filter(
           (m) => explorerCat.value === "all" || m.category === explorerCat.value
@@ -186,6 +204,12 @@
       );
 
       const matrixVisits = ["2024-03", "2025-05", "2025-12", "2026-12"];
+      const visitShortMap = {
+        "2024-03": "24.03",
+        "2025-05": "25.05",
+        "2025-12": "25.12",
+        "2026-12": "26.12最新"
+      };
       const visitLabelMap = {
         "2024-03": "24年3月",
         "2025-05": "25年5月",
@@ -214,6 +238,12 @@
         return metric.series.find((s) => s.date.startsWith(visitPrefix)) || null;
       }
 
+      function shortRef(metric) {
+        if (metric.id === "VITD") return "≥75 充足";
+        const r = metric.series[metric.series.length - 1]?.refText || "";
+        return r.length > 14 ? `${metric.refMin ?? 0}～${metric.refMax ?? ""}` : r;
+      }
+
       const reversedMilestones = computed(() => (baseData.timelineMilestones || []).slice().reverse());
 
       const filteredReports = computed(() => {
@@ -232,7 +262,7 @@
 
       function drawActiveTabCharts() {
         nextTick(() => {
-          if (activeTab.value === "overview") {
+          if (activeTab.value === "trends") {
             window.HealthCharts.renderTumorMainChart(
               "echart-tumor-main",
               baseData.metrics,
@@ -244,7 +274,6 @@
             }
             window.HealthCharts.renderLiverOverviewChart("echart-overview-liver", baseData.metrics, isDark.value);
             window.HealthCharts.renderLipidOverviewChart("echart-overview-lipid", baseData.metrics, isDark.value);
-          } else if (activeTab.value === "trends") {
             window.HealthCharts.renderDeltaRankingChart(
               "echart-delta-ranking",
               baseData.metrics,
@@ -260,6 +289,30 @@
               isDark.value
             );
           }
+          if (modalState.open && modalState.mode === "metric" && modalState.metric) {
+            window.HealthCharts.renderExplorerWorkbench(
+              "echart-modal-metric",
+              modalState.metric,
+              null,
+              isDark.value
+            );
+          }
+          window.HealthCharts.resizeAll();
+        });
+      }
+
+      function openMetricTrendModal(metric) {
+        modalState.mode = "metric";
+        modalState.title = `${metric.name} · 历年变化曲线`;
+        modalState.metric = metric;
+        modalState.open = true;
+        nextTick(() => {
+          window.HealthCharts.renderExplorerWorkbench(
+            "echart-modal-metric",
+            metric,
+            null,
+            isDark.value
+          );
           window.HealthCharts.resizeAll();
         });
       }
@@ -427,6 +480,10 @@
         activeTab,
         isDark,
         largeFont,
+        homeTableFilter,
+        homeFilteredMetrics,
+        openMetricTrendModal,
+        visitShortMap,
         tumorMode,
         c12ViewMode,
         c12Items,
@@ -444,6 +501,7 @@
         catLabelMap,
         plainCatMap,
         getVisitCell,
+        shortRef,
         calcDelta,
         reversedMilestones,
         repBatch,
